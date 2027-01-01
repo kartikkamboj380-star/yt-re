@@ -1,0 +1,16 @@
+# Kartik Studio runtime dependencies.
+#
+# Install into a local virtualenv at the repository root:
+#     python3 -m venv .venv
+#     .venv/bin/pip install -r kartik-studio/requirements.txt
+#
+# imageio-ffmpeg also provides the static ffmpeg binary this project drives,
+# so no system ffmpeg installation is required.
+
+imageio-ffmpeg>=0.8,<1.0
+numpy>=2.0
+scipy>=1.13
+pillow>=10.0
+
+# Test-only
+pytest>=8.0
