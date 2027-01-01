@@ -81,13 +81,30 @@ class CaptionsTest {
 
     @Test
     fun `embedded captions are used when generated ones are missing`() {
+        // The default mode prefers embedded captions when the file has them.
         val tracks = CaptionPipeline.buildTracks(
-            CaptionConfig(sourceMode = CaptionSourceMode.PREFER_GENERATED, languages = listOf(CaptionLanguage.ENGLISH)),
+            CaptionConfig(languages = listOf(CaptionLanguage.ENGLISH)),
             embedded = listOf(englishTrack),
             generated = emptyList(),
         )
         assertEquals(1, tracks.size)
         assertEquals(CaptionTrack.Origin.EMBEDDED, tracks.single().origin)
+
+        // PREFER_GENERATED flips the priority when generated captions exist.
+        val generated = CaptionTrack(
+            CaptionLanguage.ENGLISH,
+            listOf(CaptionCue(0, 1_000, "How are you doing", CaptionLanguage.ENGLISH)),
+            CaptionTrack.Origin.GENERATED,
+        )
+        val preferred = CaptionPipeline.buildTracks(
+            CaptionConfig(
+                sourceMode = CaptionSourceMode.PREFER_GENERATED,
+                languages = listOf(CaptionLanguage.ENGLISH),
+            ),
+            embedded = listOf(englishTrack),
+            generated = listOf(generated),
+        )
+        assertEquals(CaptionTrack.Origin.GENERATED, preferred.single().origin)
     }
 
     @Test

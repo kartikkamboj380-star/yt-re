@@ -81,10 +81,12 @@ object DevanagariRomanizer {
                             i++
                         }
                         next != null && (consonants.containsKey(next) || signs.containsKey(next)) -> {
-                            // Word-final or conjunct consonant gets the inherent "a".
+                            // A consonant followed by another consonant keeps the inherent "a".
                             out.append('a')
                         }
-                        next == null -> out.append('a')
+                        next == null -> {
+                            // Word-final consonants are not followed by a vowel in Hindi speech.
+                        }
                         else -> out.append('a')
                     }
                 }

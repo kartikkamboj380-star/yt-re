@@ -66,6 +66,9 @@ object CaptionPipeline {
                 else -> when (config.sourceMode) {
                     CaptionSourceMode.BURNED_IN_ONLY -> embedded.firstOrNull { it.language == language }
                     CaptionSourceMode.GENERATE_FROM_AUDIO -> generated.firstOrNull { it.language == language }
+                    CaptionSourceMode.PREFER_EMBEDDED ->
+                        embedded.firstOrNull { it.language == language }
+                            ?: generated.firstOrNull { it.language == language }
                     CaptionSourceMode.PREFER_GENERATED ->
                         generated.firstOrNull { it.language == language }
                             ?: embedded.firstOrNull { it.language == language }

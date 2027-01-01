@@ -34,7 +34,7 @@ class MaskRasterizerTest {
     }
 
     @Test
-    fun `feathering produces intermediate coverage at the border`() {
+    fun `feathering produces a gradient that peaks inside the region`() {
         val region = MaskRegion(
             anchor = RegionAnchor.CENTER,
             widthFraction = 0.4f,
@@ -43,8 +43,20 @@ class MaskRasterizerTest {
         )
         val coverage = MaskRasterizer.rasterize(listOf(region), 300, 300)
         val rect = region.resolve().toPixels(300, 300)
-        val edge = coverage[rect.top * 300 + (rect.left + rect.right) / 2].toInt() and 0xFF
-        assertTrue("expected partial coverage at the border, was $edge", edge in 1..254)
+        val middleX = (rect.left + rect.right) / 2
+
+        // The first row of the rectangle sits on the mask border, where the inward feather starts.
+        val border = coverage[rect.top * 300 + middleX].toInt() and 0xFF
+        // A few rows in, the coverage must be stronger than on the border ...
+        val inner = coverage[(rect.top + 4) * 300 + middleX].toInt() and 0xFF
+        // ... and the very last row must be back near the border value.
+        val opposite = coverage[(rect.bottom - 1) * 300 + middleX].toInt() and 0xFF
+
+        assertTrue("border coverage must not be full: $border", border in 1..200)
+        assertTrue("coverage must grow inward: $border -> $inner", inner >= border)
+        assertTrue("the far border must also be feathered: $opposite", opposite <= inner)
+        val centre = coverage[((rect.top + rect.bottom) / 2) * 300 + middleX].toInt() and 0xFF
+        assertEquals("the centre of the mask must be fully covered", 255, centre)
     }
 
     @Test
@@ -54,8 +66,17 @@ class MaskRasterizerTest {
             shape = MaskShape.RECT)
         val union = MaskRasterizer.rasterize(listOf(a, b), 200, 200)
         val single = MaskRasterizer.rasterize(listOf(b), 200, 200)
-        assertEquals(255, single[100 * 200 + 100].toInt() and 0xFF)
-        assertEquals(255, union[100 * 200 + 100].toInt() and 0xFF)
+        // The centre of the resolved region is fully covered by either mask and by their union.
+        val rect = b.resolve().toPixels(200, 200)
+        val centreIndex = ((rect.top + rect.bottom) / 2) * 200 + (rect.left + rect.right) / 2
+        assertEquals(255, single[centreIndex].toInt() and 0xFF)
+        assertEquals(255, union[centreIndex].toInt() and 0xFF)
+        // Every pixel of the union must be at least as covered as the single mask.
+        for (i in union.indices) {
+            val u = union[i].toInt() and 0xFF
+            val s = single[i].toInt() and 0xFF
+            assertTrue("union must dominate at $i", u >= s)
+        }
     }
 
     @Test

@@ -40,10 +40,11 @@ object MusicProtection {
         if (action == MusicAction.NONE || !report.hasRegions) {
             return MusicProtectionPlan(emptyList(), report, replacementTrackName)
         }
+        val limit = durationMs.coerceAtLeast(0L)
         val actions = report.regions
             .map { region ->
-                val start = (region.startMs).coerceIn(0L, durationMs.coerceAtLeast(region.endMs))
-                val end = (region.endMs).coerceIn(start, durationMs.coerceAtLeast(region.endMs))
+                val start = region.startMs.coerceIn(0L, limit)
+                val end = region.endMs.coerceIn(start, limit)
                 ProtectionAction(
                     region = SuspectRegion(start, end, region.confidence, region.reasons),
                     action = action,

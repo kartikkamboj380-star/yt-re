@@ -128,7 +128,7 @@ object ProcessingPipeline {
                 name = "Decode & import",
                 weight = 0.5f,
                 enabled = true,
-                detail = "${media.durationMs / 1000}s • ${media.width}x${media.height}",
+                detail = "${media.durationMs / 1000}s, ${media.width}x${media.height}",
             ),
             StagePlan(
                 name = "Video filter & enhancement",

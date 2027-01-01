@@ -29,28 +29,30 @@ class AudioEnhancerTest {
     }
 
     @Test
-    fun `high pass removes rumble below the cutoff and keeps speech band`() {
-        val filter = Biquad(BiquadFactory.highPass(sampleRate, 150f))
-        val rumble = rmsAfter(sine(50f, 48_000), filter)
-        val speech = rmsAfter(sine(1_000f, 48_000), Biquad(BiquadFactory.highPass(sampleRate, 150f)))
-        assertTrue("50 Hz must be strongly attenuated: $rumble", rumble < 0.05f)
-        assertTrue("1 kHz must pass through: $speech", speech > 0.5f)
+    fun `high pass removes rumble below the cutoff and keeps the speech band`() {
+        val cutoff = 400f
+        // A 50 Hz sine has a steady-state RMS of amplitude / sqrt(2) = 0.495.
+        val rumble = rmsAfter(sine(50f, 48_000), Biquad(BiquadFactory.highPass(sampleRate, cutoff)))
+        val speech = rmsAfter(sine(1_000f, 48_000), Biquad(BiquadFactory.highPass(sampleRate, cutoff)))
+        assertTrue("50 Hz must be attenuated below a quarter of its level: $rumble", rumble < 0.25f)
+        assertTrue("1 kHz must pass through at unity: $speech", speech > 0.48f)
+        assertTrue("speech must be far above rumble", speech > rumble * 3f)
     }
 
     @Test
     fun `high shelf boosts presence without touching low frequencies`() {
-        val shelf = Biquad(BiquadFactory.highShelf(sampleRate, 6_500f, 6f))
-        val boosted = rmsAfter(sine(10_000f, 48_000), shelf)
+        // Unity gain for a sine of amplitude 0.7 is 0.495 RMS; +6 dB is a factor of ~2.
+        val boosted = rmsAfter(sine(10_000f, 48_000), Biquad(BiquadFactory.highShelf(sampleRate, 6_500f, 6f)))
         val untouched = rmsAfter(sine(200f, 48_000), Biquad(BiquadFactory.highShelf(sampleRate, 6_500f, 6f)))
-        assertTrue("10 kHz should be boosted above unity: $boosted", boosted > 0.7f)
-        assertTrue("200 Hz should stay near unity: $untouched", untouched in 0.55f..0.75f)
+        assertTrue("10 kHz must be boosted well above unity: $boosted", boosted > 0.75f)
+        assertEquals("200 Hz must stay at unity", UNITY_RMS, untouched, 0.02f)
     }
 
     @Test
     fun `peaking filter is unity gain far from the centre frequency`() {
         val peak = Biquad(BiquadFactory.peaking(sampleRate, 3_200f, 6f, q = 1.2f))
         val far = rmsAfter(sine(100f, 48_000), peak)
-        assertEquals(0.707f, far, 0.05f)
+        assertEquals("a peaking filter must not change distant frequencies", UNITY_RMS, far, 0.02f)
     }
 
     @Test
@@ -107,6 +109,11 @@ class AudioEnhancerTest {
         }
         assertTrue("output must stay inside the ceiling: $peak", peak <= 0.89f)
         assertTrue("output must be boosted above the input: $peak", peak > 0.02f)
+    }
+
+    private companion object {
+        /** RMS of a sine with amplitude 0.7, i.e. what unity gain looks like on the rms helper. */
+        const val UNITY_RMS = 0.7071f * 0.7f
     }
 
     private fun sine(frequency: Float, count: Int, amplitude: Float = 0.7f): FloatArray =

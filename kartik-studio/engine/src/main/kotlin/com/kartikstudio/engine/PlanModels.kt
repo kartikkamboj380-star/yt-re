@@ -50,6 +50,8 @@ enum class CaptionSourceMode {
     BURNED_IN_ONLY,
     /** Only generate captions from the audio track with on-device speech recognition. */
     GENERATE_FROM_AUDIO,
+    /** Use embedded captions when the file has them, otherwise generate them from the audio. */
+    PREFER_EMBEDDED,
     /** Prefer generated captions, fall back to embedded ones. */
     PREFER_GENERATED,
 }

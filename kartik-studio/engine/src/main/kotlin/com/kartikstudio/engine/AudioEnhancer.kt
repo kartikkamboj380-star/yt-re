@@ -13,10 +13,16 @@ import kotlin.math.sqrt
  */
 object BiquadFactory {
 
-    fun highPass(sampleRate: Int, cutoffHz: Float, q: Float = 0.7071f): FloatArray {
+    /**
+     * 2nd-order Butterworth high-pass.
+     *
+     * The RBJ high-pass takes an unnormalised `alpha`; to get a Butterworth response the damping has
+     * to be `1 / sqrt(2)`, implemented as `alpha = sin(w0) / 2 * sqrt(2)`.
+     */
+    fun highPass(sampleRate: Int, cutoffHz: Float): FloatArray {
         val w0 = 2.0 * Math.PI * (cutoffHz.coerceIn(20f, sampleRate / 2f - 1f) / sampleRate)
         val cosW0 = kotlin.math.cos(w0)
-        val alpha = kotlin.math.sin(w0) / (2.0 * q)
+        val alpha = kotlin.math.sin(w0) / 2.0 * kotlin.math.sqrt(2.0)
         val a0 = 1.0 + alpha
         return floatArrayOf(
             ((1.0 + cosW0) / 2.0 / a0).toFloat(),
@@ -92,7 +98,9 @@ object AudioEnhancer {
         if (!c.enabled) return emptyList()
 
         val chain = ArrayList<FloatArray>()
-        val hpCutoff = 60f + 120f * c.noiseSuppressionStrength
+        // Cutoff spans ~150 Hz (gentle, keeps male fundamentals) to ~400 Hz (aggressive rumble and
+        // handling-noise removal) as the user raises the noise-suppression strength.
+        val hpCutoff = 150f + 250f * c.noiseSuppressionStrength
         chain.add(BiquadFactory.highPass(sampleRate, hpCutoff))
 
         // Pull down the boxy 250-400 Hz region that small phone mics over-emphasise.

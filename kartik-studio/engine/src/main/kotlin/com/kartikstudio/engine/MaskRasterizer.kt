@@ -42,27 +42,32 @@ object MaskRasterizer {
         featherFraction: Float,
         shape: MaskShape,
     ) {
-        val featherPx = (min(rect.width, rect.height) * featherFraction.coerceIn(0f, 0.95f))
-            .coerceAtLeast(1f)
+        val minSide = min(rect.width, rect.height).coerceAtLeast(1)
+        val featherPx = (minSide * featherFraction.coerceIn(0f, 0.95f)).coerceAtLeast(1f)
         val halfW = rect.width / 2f
         val halfH = rect.height / 2f
         val centerX = rect.left + halfW
         val centerY = rect.top + halfH
         val cornerRadius = if (shape == MaskShape.ROUNDED) min(halfW, halfH) * 0.5f else 0f
 
-        for (y in rect.top until rect.bottom) {
-            for (x in rect.left until rect.right) {
-                // Signed distance to the rectangle, negative inside.
+        val xStart = rect.left.coerceIn(0, width)
+        val xEnd = rect.right.coerceIn(0, width)
+        val yStart = rect.top.coerceIn(0, height)
+        val yEnd = rect.bottom.coerceIn(0, height)
+
+        for (y in yStart until yEnd) {
+            for (x in xStart until xEnd) {
+                // Signed distance to the (rounded) rectangle: negative inside, 0 on the border.
                 val dx = abs(x + 0.5f - centerX) - (halfW - cornerRadius)
                 val dy = abs(y + 0.5f - centerY) - (halfH - cornerRadius)
-                val outside = hypotheticalSqrt(
+                val outside = kotlin.math.sqrt(
                     maxOf(dx, 0f) * maxOf(dx, 0f) + maxOf(dy, 0f) * maxOf(dy, 0f)
                 )
-                val inside = min(maxOf(dx, dy), 0f)
-                var distance = outside + inside - cornerRadius
+                val distance = outside + min(maxOf(dx, dy), 0f) - cornerRadius
 
-                // Feather only inward: outside the rect the coverage is already 0.
-                val alpha = ((featherPx - distance) / featherPx).coerceIn(0f, 1f)
+                // The feather runs inward from the border so that a mask is always strongest at its
+                // edges: that is where a burned-in logo is most visible.
+                val alpha = (-distance / featherPx).coerceIn(0f, 1f)
                 val value = (alpha * 255f).toInt()
                 if (value <= 0) continue
 
@@ -73,8 +78,4 @@ object MaskRasterizer {
         }
     }
 
-    private fun hypotheticalSqrt(value: Float): Float {
-        if (value <= 0f) return 0f
-        return kotlin.math.sqrt(value)
-    }
 }

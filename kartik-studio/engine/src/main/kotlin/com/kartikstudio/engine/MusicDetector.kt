@@ -226,7 +226,8 @@ object MusicDetector {
             val rmsDb = if (rms <= 1e-9) -120f else (20.0 * log10(rms)).toFloat()
             val harmony = Autocorrelation.harmonicity(hop, sampleRate)
 
-            val buffer = FloatArray(FFT_SIZE)
+            // Complex pairs need two floats per bin, so the interleaved buffer is 2 * FFT_SIZE.
+            val buffer = FloatArray(2 * FFT_SIZE)
             for (i in 0 until minOf(hopSamples, FFT_SIZE)) {
                 buffer[2 * i] = hop[i] * window[i]
             }
