@@ -453,13 +453,22 @@ def burn_in(
     out_dir: str | Path | None = None,
     style: str = STYLE_DEFAULT,
     attested: bool = False,
+    font: str | Path | None = None,
+    fonts_dir: str | Path | None = None,
     cancel=None,
     on_progress=None,
 ) -> dict:
-    """Render captions into a **copy** of the video (hard subs)."""
+    """Render captions into a **copy** of the video (hard subs).
+
+    The font is checked against the actual caption text before anything is
+    written.  If the chosen font cannot render every character, the export
+    is refused - a video full of empty boxes is worse than no video at all.
+    """
     from .policy import require_attestation as _req
 
     _req(attested, what="burn subtitles into this media")
+    from . import fonts
+
     p = require_input(video)
     info = pr.probe(p, check_integrity=False)
     if info.video is None:
@@ -468,10 +477,30 @@ def burn_in(
     srt_path = out.parent / f"{p.stem}.kartik.srt"
     srt_path.write_text(to_srt(track), encoding="utf-8")
     escaped = ff.quote_filter_path(srt_path)
-    font_note = font_support_note(track.language)
+
+    # Pick a font that can actually render this caption text, and refuse to
+    # export if no suitable font is installed.
+    text = " ".join(cue.text for cue in track.cues)
+    chosen, note, missing = _resolve_font(text, track.language, font=font, fonts_dir=fonts_dir)
+    if missing:
+        raise MediaError(
+            "the caption text contains characters that the chosen font cannot render "
+            f"({', '.join(missing[:12])}). Installing a font that covers the script is "
+            "required; Kartik Studio will not export broken square boxes. "
+            + note
+        )
+
     chain = f"subtitles=filename='{escaped}'" if "." in escaped else f"subtitles={escaped}"
-    if style:
-        chain += f":force_style='{style}'"
+    effective_style = style
+    if chosen is not None:
+        chain += f":fontsdir='{ff.quote_filter_path(chosen.parent)}'"
+        # The renderer chooses a font by *name*, so the style has to name the
+        # family that was picked - otherwise it falls back to a default font
+        # with no glyphs for the script and every caption becomes a box.
+        effective_style = _apply_font_family(style, fonts.font_family(chosen))
+
+    if effective_style:
+        chain += f":force_style='{effective_style}'"
     args = [
         "-y", "-i", str(p),
         "-vf", chain,
@@ -491,23 +520,93 @@ def burn_in(
         "cues": len(track.cues),
         "language": track.language,
         "style": style,
-        "font_note": font_note,
+        "font": str(chosen) if chosen else None,
+        "font_note": note,
         "note": "Hard subtitles cannot be switched off by viewers. Prefer an uploaded sidecar caption file where the platform supports it.",
     }
 
 
+def _apply_font_family(style: str, family: str) -> str:
+    """Put *family* into the ASS style's Fontname entry.
+
+    The style is a comma-separated list of ``Key=Value`` pairs.  An existing
+    ``Fontname`` is replaced; otherwise the family is prepended so the
+    renderer's own default does not win.
+    """
+    if not family:
+        return style
+    if not style:
+        return f"Fontname={family}"
+    parts = style.split(",")
+    out: list[str] = []
+    replaced = False
+    for part in parts:
+        key, sep, _value = part.partition("=")
+        if sep and key.strip().lower() == "fontname":
+            out.append(f"Fontname={family}")
+            replaced = True
+        else:
+            out.append(part)
+    if not replaced:
+        out.insert(0, f"Fontname={family}")
+    return ",".join(out)
+
+
+def _resolve_font(
+    text: str,
+    language: str,
+    *,
+    font: str | Path | None = None,
+    fonts_dir: str | Path | None = None,
+) -> tuple[Path | None, str, list[str]]:
+    """Choose a font for this caption text.
+
+    Returns ``(path, note, missing_characters)``.  ``missing_characters`` is
+    empty when the font can render everything.
+    """
+    from . import fonts as fontlib
+
+    scripts = fontlib.scripts_in_text(text)
+    if not scripts:
+        scripts = [fontlib.LANGUAGE_SCRIPT.get(language, "latin")]
+
+    chosen, note = fontlib.find_font(
+        scripts[0], prefer=font, extra_dir=fonts_dir
+    )
+    if chosen is None:
+        if font:
+            # The operator named a font explicitly; substituting a different
+            # one behind their back would be wrong.  Say why it was refused.
+            return None, note, sorted({c for c in text if c not in " \n\r\t"})
+        # Look for any single font that covers *all* the scripts in use.
+        for p in fontlib.available_fonts(fonts_dir):
+            if all(s in fontlib.font_scripts(p) for s in scripts):
+                chosen, note = p, f"{p.name} (covers {' + '.join(scripts)})"
+                break
+    if chosen is None:
+        return None, note, sorted({c for c in text if c not in " \n\r\t"})
+
+    missing = fontlib.font_covers_text(chosen, text)
+    return chosen, f"{note}; font: {chosen.name}", missing
+
+
 def font_support_note(language: str) -> str:
-    """Tell the truth about whether the local fonts can render the script."""
-    fonts = [f.lower() for f in __import__("kartik.watermark", fromlist=["available_fonts"]).available_fonts()]
-    if language == "hi":
-        hit = [f for f in fonts if any(h in f for h in ("devanagari", "mangal", "lohit", "notosans"))]
-        if not hit:
-            return (
-                "WARNING: no Devanagari-capable font found on this system. Hindi burn-in may render as "
-                "boxes. Install a Noto Sans Devanagari / equivalent font, or ship soft (sidecar) captions instead."
-            )
-        return f"Devanagari-capable font available: {Path(hit[0]).name}"
-    return "Latin script assumed supported by installed fonts" if fonts else "WARNING: no TrueType fonts found; burn-in will use fallback glyphs"
+    """Tell the truth about whether the local fonts can render the script.
+
+    The check is on the font's *glyph coverage*, read from the font file's
+    ``cmap`` table - not on its name, which says nothing about what it can
+    actually draw.
+    """
+    from . import fonts as fontlib
+
+    script = fontlib.LANGUAGE_SCRIPT.get(language, "latin")
+    path, note = fontlib.find_font(script)
+    if path is None:
+        return (
+            f"WARNING: no installed font covers the {script} script. {note} "
+            "Hindi burn-in would render as empty boxes, so it is refused."
+        )
+    return f"{script}-capable font available: {path.name}"
 
 
 def load_json(path: str | Path) -> CaptionTrack:

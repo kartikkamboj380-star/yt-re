@@ -98,3 +98,62 @@ def test_disclaimers_are_present_and_non_official():
     assert "advisory" in policy.DISCLAIMER_RIGHTS.lower()
     assert "Content ID" in policy.DISCLAIMER_RIGHTS
     assert "cannot predict" in policy.DISCLAIMER_RIGHTS
+
+
+# ---------------------------------------------------------------------------
+# watermark removal: an authorised capability, not an evasion
+# ---------------------------------------------------------------------------
+
+def test_watermark_removal_requires_an_attestation():
+    with pytest.raises(PolicyViolation):
+        policy.authorise_watermark_removal(attested=False)
+    policy.authorise_watermark_removal(attested=True)
+
+
+def test_watermark_removal_still_refuses_evasion_purposes():
+    with pytest.raises(PolicyViolation):
+        policy.authorise_watermark_removal(
+            attested=True, purpose="remove the original creator's watermark"
+        )
+    with pytest.raises(PolicyViolation):
+        policy.authorise_watermark_removal(
+            attested=True, purpose="make sure Content ID does not catch it"
+        )
+
+
+@pytest.mark.parametrize("intent", [
+    "remove their watermark",
+    "remove the original creator's watermark",
+    "strip the uploader's logo",
+    "erase the owner's watermark",
+])
+def test_removing_somebody_elses_mark_is_refused(intent):
+    with pytest.raises(PolicyViolation):
+        policy.assert_not_evasion(intent=intent)
+
+
+@pytest.mark.parametrize("intent", [
+    "remove my own watermark",
+    "remove the preview watermark from my footage",
+    "clean the watermark i added to my video",
+])
+def test_removing_your_own_mark_is_allowed(intent):
+    policy.assert_not_evasion(intent=intent)
+
+
+def test_delogo_cannot_be_smuggled_through_a_raw_filter_graph():
+    with pytest.raises(PolicyViolation):
+        policy.assert_clean_filtergraph("delogo=x=10:y=10:w=20:h=20")
+    with pytest.raises(PolicyViolation):
+        policy.assert_clean_filtergraph("removelogo=filename=mask.png")
+    # ... but the authorised path may use it.
+    policy.assert_clean_filtergraph(
+        "delogo=x=10:y=10:w=20:h=20", authorised_watermark_removal=True
+    )
+
+
+def test_raw_filter_graphs_still_refuse_other_evasion_filters():
+    with pytest.raises(PolicyViolation):
+        policy.assert_clean_filtergraph("atempo=1.05")
+    with pytest.raises(PolicyViolation):
+        policy.assert_clean_filtergraph("hflip")

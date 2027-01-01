@@ -57,15 +57,21 @@ EVASION_OPERATIONS: dict[str, str] = {
     "hflip": "horizontal flip - can be used to defeat visual matching",
     "vflip": "vertical flip - can be used to defeat visual matching",
     "crop-evade": "cropping specifically to remove others' attribution",
-    "delogo": "removes third-party logos/watermarks - disrespects attribution",
     "overlay-obscure-credit": "covering an existing credit with a new overlay",
     "adverse-noise": "adding noise to break audio fingerprints",
-    "watermark-remove": "removing or replacing another creator's attribution",
 }
+
+#: Filters that can only be produced by the *authorised* watermark-removal path
+#: (see :func:`authorise_watermark_removal`).  They are refused in any
+#: user-supplied filter graph, so the raw escape hatch cannot be used to smuggle
+#: them in; only the module that carries the ownership attestation may emit them.
+AUTHORISED_ONLY_FILTERS: tuple[str, ...] = (
+    "delogo",
+    "removelogo",
+)
 
 #: Raw ffmpeg filter names that must never appear in a generated filter graph.
 EVASION_FILTER_TOKENS: tuple[str, ...] = (
-    "delogo",
     "deband",
     "atempo",
     "asetrate",
@@ -82,12 +88,13 @@ EVASION_FILTER_TOKENS: tuple[str, ...] = (
 _SAFE_NAME_RE = re.compile(r"^[@A-Za-z0-9\u0900-\u097F][A-Za-z0-9 ._,!?'#&+\-\u0900-\u097F]{0,63}$")
 
 CREDIT_STRIP_PATTERNS: tuple[str, ...] = (
-    "remove watermark",
     "strip credit",
     "strip attribution",
     "hide original owner",
+    "hide the original",
     "replace credit",
     "remove credit",
+    "remove attribution",
     "content id",
     "bypass copyright",
     "bypass content",
@@ -107,12 +114,72 @@ CREDIT_STRIP_PATTERNS: tuple[str, ...] = (
     "uncopyright",
 )
 
-#: (verb, object) combinations: catches "remove their watermark", "hide the credit", ...
+#: (verb, object) combinations: catches "remove their credit", "hide the owner", ...
+#: "watermark" is deliberately *not* in the object list: removing an overlay
+#: mark from media you own is a legitimate capability (see
+#: :func:`authorise_watermark_removal`).  The protection against misuse is
+#: structural - only explicitly named regions can be touched, the operation
+#: requires an ownership attestation, and the tool records what it removed.
 EVASION_COMBOS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
-    (("remove", "strip", "delete", "hide", "cover", "obscure", "erase", "replace", "blur"),
-     ("watermark", "credit", "attribution", "logo", "copyright", "ownership", "channel name", "owner tag")),
+    (("remove", "strip", "delete", "hide", "cover", "obscure", "erase", "replace"),
+     ("credit", "attribution", "copyright", "ownership", "channel name", "owner tag")),
     (("pitch", "tempo", "speed up", "slow down", "reverse", "mirror", "flip", "noise", "shake"),
      ("detection", "content id", "matching", "claim")),
+)
+
+#: References to *somebody else's* mark.  Removing an overlay from your own
+#: footage is legitimate; removing the original creator's mark from their
+#: video is attribution stripping, and the intent check refuses it.
+#:
+#: These are matched only in combination with a removal verb, so "remove my
+#: watermark" is allowed while "remove their watermark" is not.
+THIRD_PARTY_MARK_PATTERNS: tuple[str, ...] = (
+    "their watermark",
+    "their logo",
+    "their stamp",
+    "another creator's watermark",
+    "another creator's logo",
+    "someone else's watermark",
+    "somebody else's watermark",
+    "someone else's logo",
+    "the original creator's watermark",
+    "the original creator's logo",
+    "the original owner's watermark",
+    "the original uploader's watermark",
+    "the creator's watermark",
+    "the creator's logo",
+    "the uploader's watermark",
+    "the uploader's logo",
+    "the owner's watermark",
+    "the owner's logo",
+    "the author's watermark",
+    "original creator watermark",
+    "creator's watermark",
+    "creator's logo",
+    "uploader's watermark",
+    "uploader's logo",
+    "owner's watermark",
+    "owner's logo",
+    "author's watermark",
+)
+
+#: Phrases that make the reference explicitly *the operator's own* mark.
+#: These clear the third-party check.
+OWN_MARK_PATTERNS: tuple[str, ...] = (
+    "my watermark",
+    "my own watermark",
+    "my logo",
+    "my own logo",
+    "my stamp",
+    "our watermark",
+    "our logo",
+    "i added",
+    "i put",
+    "i applied",
+    "we added",
+    "we put",
+    "my preview watermark",
+    "my test pattern",
 )
 
 
@@ -168,6 +235,16 @@ def assert_not_evasion(intent: str | None = None, operations: tuple[str, ...] | 
                     "which is attribution removal or detection evasion"
                 )
                 break
+        else:
+            # Somebody else's mark.  Removing your own overlay is fine;
+            # removing the original creator's mark is not.
+            third_party = [p for p in THIRD_PARTY_MARK_PATTERNS if p in lowered]
+            own = [p for p in OWN_MARK_PATTERNS if p in lowered]
+            if third_party and not own:
+                reasons.append(
+                    f"requested intent {intent!r} refers to {third_party[0]!r}; removing "
+                    "another creator's mark is attribution removal, not editing your own media"
+                )
     for op in operations or ():
         key = str(op).strip().lower()
         if key in EVASION_OPERATIONS:
@@ -179,10 +256,41 @@ def assert_not_evasion(intent: str | None = None, operations: tuple[str, ...] | 
         )
 
 
-def assert_clean_filtergraph(graph: str) -> None:
-    """Guard the raw escape hatch: no evasion-shaped filters in user graphs."""
+def authorise_watermark_removal(*, attested: bool, purpose: str | None = None) -> None:
+    """Authorise removing a visual overlay mark from media the operator owns.
+
+    This is a *capability*, not an evasion: it is legitimate to clean an
+    overlay mark off footage you shot, or a preview stamp off a clip you
+    licensed.  The safeguards are structural rather than word-based, because
+    the pixels of "my watermark" and "someone else's watermark" are identical:
+
+    * the operator must attest ownership or authorisation;
+    * only **explicitly named regions** can be removed - there is no
+      "remove every credit in the video" mode;
+    * the tool records what it removed (region, method, evidence) in a sidecar
+      and in the export manifest;
+    * the free-text intent check still refuses "strip attribution", "hide the
+      original owner", "dodge a claim" and similar framings.
+    """
+    require_attestation(
+        attested,
+        what="remove a visual overlay mark (logo, stamp, preview watermark) from this media",
+    )
+    if purpose:
+        assert_not_evasion(intent=purpose)
+
+
+def assert_clean_filtergraph(graph: str, *, authorised_watermark_removal: bool = False) -> None:
+    """Guard the raw escape hatch: no evasion-shaped filters in user graphs.
+
+    ``delogo``/``removelogo`` are refused here unless the caller is the
+    authorised watermark-removal path, so a user-supplied filter string can
+    never smuggle them in.
+    """
     lowered = (graph or "").lower()
     hits = [tok for tok in EVASION_FILTER_TOKENS if tok.replace("-", "") in lowered.replace("-", "")]
+    if not authorised_watermark_removal:
+        hits += [tok for tok in AUTHORISED_ONLY_FILTERS if tok in lowered]
     if hits:
         raise PolicyViolation(
             f"filter graph rejected because it contains {', '.join(sorted(set(hits)))}: "
