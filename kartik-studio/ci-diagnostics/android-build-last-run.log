@@ -19,8 +19,8 @@ Please add the Kotlin plugin to the common parent project or the root project, t
 If the parent project does not need the plugin, add 'apply false' to the plugin line.
 See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl
 The Kotlin plugin was loaded in the following projects: ':app', ':engine'
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
@@ -29,18 +29,18 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:generateDebugResValues
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:parseDebugLocalResources
-> Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugAarMetadata
+> Task :app:dataBindingGenBaseClassesDebug
+> Task :app:mapDebugSourceSetPaths
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
-> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug
 > Task :app:processDebugManifestForPackage
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebug
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:processDebugResources
 > Task :engine:compileKotlin
@@ -199,112 +199,46 @@ StreamingAndProgressTest > streaming detection of a chord matches the batch resu
 
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac
-> Task :app:bundleDebugClassesToCompileJar
 > Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
 > Task :app:bundleDebugClassesToRuntimeJar
-> Task :app:compileDebugUnitTestKotlin NO-SOURCE
 
-> Task :app:compileDebugUnitTestJavaWithJavac FAILED
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:38: error: non-static method extractFile(File) cannot be referenced from a static context
-    CaptionExtractor.Result result = CaptionExtractor.extractFile(file);
-                                                     ^
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:41: error: cannot find symbol
-    assertEquals(1, tracks.size);
-                          ^
-  symbol:   variable size
-  location: variable tracks of type List<CaptionTrack>
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:53: error: constructor MaskRegion in class MaskRegion cannot be applied to given types;
-        List.of(new MaskRegion(RegionAnchor.TOP_RIGHT, 0.34f, 0.10f, 0.02f, 0.02f));
-                ^
-  required: RegionAnchor,float,float,float,float,float,MaskShape
-  found:    RegionAnchor,float,float,float,float
-  reason: actual and formal argument lists differ in length
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:54: error: non-static method rasterize(List<MaskRegion>,int,int) cannot be referenced from a static context
-    byte[] coverage = MaskRasterizer.rasterize(regions, width, height);
-                                    ^
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:70: error: constructor MaskRegion in class MaskRegion cannot be applied to given types;
-                new MaskRegion(RegionAnchor.BOTTOM_RIGHT, 0.3f, 0.1f)),
-                ^
-  required: RegionAnchor,float,float,float,float,float,MaskShape
-  found:    RegionAnchor,float,float
-  reason: actual and formal argument lists differ in length
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:75: error: cannot find symbol
-    List<Long> stamps = inpainter.getKeyframeTimestamps();
-                                 ^
-  symbol:   method getKeyframeTimestamps()
-  location: variable inpainter of type KeyframeInpainter
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:94: error: cannot find symbol
-    assertEquals(CaptionLanguage.HINDI, CaptionLanguage.fromTag("hi"));
-                                                       ^
-  symbol:   method fromTag(String)
-  location: class CaptionLanguage
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:95: error: cannot find symbol
-    assertEquals(CaptionLanguage.ENGLISH, CaptionLanguage.fromTag("en"));
-                                                         ^
-  symbol:   method fromTag(String)
-  location: class CaptionLanguage
-/home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:96: error: cannot find symbol
-    assertEquals(CaptionLanguage.HINGLISH, CaptionLanguage.fromTag("hi-Latn"));
-                                                          ^
-  symbol:   method fromTag(String)
-  location: class CaptionLanguage
-9 errors
+> Task :app:compileDebugUnitTestKotlin FAILED
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:4:38 Unresolved reference 'WavWriter'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:27:22 Unresolved reference 'WavWriter'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:32:49 Unresolved reference 'size'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:48:48 Unresolved reference 'size'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:50:9 None of the following candidates is applicable:
+static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
+static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
+static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
+static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:51:9 None of the following candidates is applicable:
+static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
+static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
+static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
+static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:57:22 Unresolved reference 'WavWriter'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:59:42 Unresolved reference 'size'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/kotlin/com/kartikstudio/app/AppLayerTest.kt:62:43 Unresolved reference 'size'.
 w: Detected multiple Kotlin daemon sessions at 
-[Incubating] Problems report is available at: file:///home/runner/work/yt-re/yt-re/kartik-studio/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileDebugUnitTestJavaWithJavac'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:75: error: cannot find symbol
-      List<Long> stamps = inpainter.getKeyframeTimestamps();
-                                   ^
-    symbol:   method getKeyframeTimestamps()
-    location: variable inpainter of type KeyframeInpainter
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:94: error: cannot find symbol
-      assertEquals(CaptionLanguage.HINDI, CaptionLanguage.fromTag("hi"));
-                                                         ^
-    symbol:   method fromTag(String)
-    location: class CaptionLanguage
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:95: error: cannot find symbol
-      assertEquals(CaptionLanguage.ENGLISH, CaptionLanguage.fromTag("en"));
-                                                           ^
-    symbol:   method fromTag(String)
-    location: class CaptionLanguage
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:96: error: cannot find symbol
-      assertEquals(CaptionLanguage.HINGLISH, CaptionLanguage.fromTag("hi-Latn"));
-                                                            ^
-    symbol:   method fromTag(String)
-    location: class CaptionLanguage
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:53: error: constructor MaskRegion in class MaskRegion cannot be applied to given types;
-          List.of(new MaskRegion(RegionAnchor.TOP_RIGHT, 0.34f, 0.10f, 0.02f, 0.02f));
-                  ^
-    required: RegionAnchor,float,float,float,float,float,MaskShape
-    found:    RegionAnchor,float,float,float,float
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:70: error: constructor MaskRegion in class MaskRegion cannot be applied to given types;
-                  new MaskRegion(RegionAnchor.BOTTOM_RIGHT, 0.3f, 0.1f)),
-                  ^
-    required: RegionAnchor,float,float,float,float,float,MaskShape
-    found:    RegionAnchor,float,float
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:38: error: non-static method extractFile(File) cannot be referenced from a static context
-      CaptionExtractor.Result result = CaptionExtractor.extractFile(file);
-                                                       ^
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:54: error: non-static method rasterize(List<MaskRegion>,int,int) cannot be referenced from a static context
-      byte[] coverage = MaskRasterizer.rasterize(regions, width, height);
-                                      ^
-  /home/runner/work/yt-re/yt-re/kartik-studio/app/src/test/java/com/kartikstudio/app/CaptionExtractionTest.java:41: error: cannot find symbol
-      assertEquals(1, tracks.size);
-                            ^
-    symbol:   variable size
-    location: variable tracks of type List<CaptionTrack>
-  9 errors
+Execution failed for task ':app:compileDebugUnitTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
 
 BUILD FAILED in 1m 47s
 27 actionable tasks: 26 executed, 1 from cache
