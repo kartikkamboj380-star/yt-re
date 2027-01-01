@@ -25,14 +25,9 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
 > Task :engine:processTestResources NO-SOURCE
-> Task :app:generateDebugResValues
 > Task :app:dataBindingMergeDependencyArtifactsDebug
+> Task :app:generateDebugResValues
 > Task :app:generateDebugResources
-
-> Task :engine:compileKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
-    1. Kotlin compile daemon is ready
-
 > Task :app:packageDebugResources
 > Task :app:mergeDebugResources
 > Task :app:parseDebugLocalResources
@@ -48,6 +43,7 @@ e: The daemon has terminated unexpectedly on startup attempt #1 with error code:
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:processDebugResources
+> Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
 > Task :engine:classes UP-TO-DATE
 > Task :engine:jar
@@ -55,7 +51,7 @@ e: The daemon has terminated unexpectedly on startup attempt #1 with error code:
 > Task :engine:compileTestJava NO-SOURCE
 > Task :engine:testClasses UP-TO-DATE
 
-> Task :engine:test FAILED
+> Task :engine:test
 
 AudioEnhancerTest > peaking filter is unity gain far from the centre frequency PASSED
 
@@ -153,18 +149,13 @@ MusicDetectorTest > regions keep their timing and are ordered PASSED
 
 MusicDetectorTest > report documents that it is a heuristic PASSED
 
-MusicDetectorTest > speech-like bursts are not flagged as music FAILED
-    java.lang.AssertionError: speech must not be treated as music: [SuspectRegion(startMs=0, endMs=2000, confidence=0.60646623, reasons=[sustained harmonic (tonal) energy, steady rhythmic onset flux, narrow spectral peaks typical of notes/chords]), SuspectRegion(startMs=4000, endMs=5000, confidence=0.7101078, reasons=[sustained harmonic (tonal) energy, steady rhythmic onset flux, narrow spectral peaks typical of notes/chords])]
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at org.junit.Assert.assertFalse(Assert.java:65)
-        at com.kartikstudio.engine.MusicDetectorTest.speech-like bursts are not flagged as music(MusicDetectorTest.kt:59)
+MusicDetectorTest > speech-like bursts are not flagged as music PASSED
 
 MusicDetectorTest > music playing behind speech is detected FAILED
-    java.lang.AssertionError: music under speech should still be flagged; descriptors=rms=-8.7 flux=2.000 harm=0.909 peaks=3 ton=0.000 | rms=-8.2 flux=0.304 harm=0.743 peaks=3 ton=0.297 | rms=-8.1 flux=0.320 harm=0.963 peaks=2 ton=0.002 | rms=-8.0 flux=0.307 harm=0.822 peaks=3 ton=0.000 report=[]
+    java.lang.AssertionError: music under speech should still be flagged; descriptors=rms=-8.7 flux=2.000 harm=0.909 peaks=3 ton=0.000 purity=0.00 | rms=-8.2 flux=0.304 harm=0.743 peaks=3 ton=0.297 purity=0.67 | rms=-8.1 flux=0.320 harm=0.963 peaks=2 ton=0.002 purity=0.67 | rms=-8.0 flux=0.307 harm=0.822 peaks=3 ton=0.000 purity=0.67 report=[]
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:89)
+        at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:90)
 
 MusicDetectorTest > white noise is not flagged as music PASSED
 
@@ -210,8 +201,9 @@ StreamingAndProgressTest > stage index follows the weighted plan PASSED
 
 StreamingAndProgressTest > streaming detection of a chord matches the batch result PASSED
 
-72 tests completed, 2 failed
+72 tests completed, 1 failed
 
+> Task :engine:test FAILED
 > Task :app:compileDebugKotlin
 w: Detected multiple Kotlin daemon sessions at 
 
@@ -224,5 +216,5 @@ Execution failed for task ':engine:test'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 15s
+BUILD FAILED in 1m 33s
 22 actionable tasks: 21 executed, 1 from cache
