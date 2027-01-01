@@ -290,7 +290,18 @@ object MusicDetector {
             val flux = spectralFlux(magnitudes, previousSpectrum)
             val peaks = peakCount(magnitudes)
             val centroid = centroid(magnitudes, sampleRate)
-            val tonality = tonality(magnitudes)
+            val tonal = tonality(magnitudes)
+            // DIAGNOSTIC (temporary): expose the raw numbers behind the tonality gate.
+            if (System.getenv("KARTIK_DEBUG_MUSIC") != null) {
+                println(
+                    "DEBUG t=" + ((consumedSamples * 1000L) / sampleRate) +
+                        " analysisSize=" + analysisSize +
+                        " tonality=" + tonal +
+                        " peaks=" + peaks +
+                        " harmony=" + harmony +
+                        " maxMag=" + magnitudes.maxOrNull()
+                )
+            }
             System.arraycopy(magnitudes, 0, previousSpectrum, 0, FFT_SIZE / 2)
 
             val timestampMs = consumedSamples * 1000L / sampleRate + hopSamples * 500L / sampleRate
@@ -303,7 +314,7 @@ object MusicDetector {
                     harmonicRatio = harmony,
                     peakCount = peaks,
                     centroid = centroid,
-                    tonality = tonality,
+                    tonality = tonal,
                 )
             )
         }
