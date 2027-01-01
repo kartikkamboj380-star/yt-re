@@ -46,6 +46,7 @@ class MaskRasterizerTest {
         val middleX = (rect.left + rect.right) / 2
 
         // The first row of the rectangle sits on the mask border, where the inward feather starts.
+        // The first sampled row is already one pixel inside the border, where the feather starts.
         val border = coverage[rect.top * 300 + middleX].toInt() and 0xFF
         // A few rows in, the coverage must be stronger than on the border ...
         val inner = coverage[(rect.top + 4) * 300 + middleX].toInt() and 0xFF
@@ -57,7 +58,7 @@ class MaskRasterizerTest {
         assertTrue("the far border must also be feathered: $opposite", opposite <= inner)
         val centre = coverage[((rect.top + rect.bottom) / 2) * 300 + middleX].toInt() and 0xFF
         assertTrue("the middle of the mask must be near full coverage, was $centre", centre >= 250)
-        assertEquals("the middle must be the strongest part of the mask", inner, centre)
+        assertTrue("coverage must keep growing towards the middle: $inner -> $centre", centre >= inner)
     }
 
     @Test

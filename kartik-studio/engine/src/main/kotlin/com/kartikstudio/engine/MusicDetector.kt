@@ -221,6 +221,13 @@ object MusicDetector {
         private var consumedSamples = 0L
         private val output = ArrayList<AudioDescriptor>()
 
+        /**
+         * Rolling analysis window. The spectrum needs FFT_SIZE samples to be meaningful, while the
+         * hop only decides how often a descriptor is produced, so the window keeps its own history.
+         */
+        private val analysisWindow = FloatArray(FFT_SIZE)
+        private var analysisSize = 0
+
         fun accept(samples: FloatArray, offset: Int = 0, length: Int = samples.size - offset) {
             var read = 0
             while (read < length) {
@@ -238,6 +245,22 @@ object MusicDetector {
 
         fun finish(): List<AudioDescriptor> = output
 
+        /** Appends the current hop to the analysis window and returns a copy of it. */
+        private fun slidingAnalysis(): FloatArray {
+            val incoming = minOf(hopSamples, FFT_SIZE)
+            if (analysisSize + incoming <= FFT_SIZE) {
+                System.arraycopy(carry, 0, analysisWindow, analysisSize, incoming)
+                analysisSize += incoming
+            } else {
+                // Slide: drop the oldest samples, append the new ones at the tail.
+                val shift = analysisSize + incoming - FFT_SIZE
+                System.arraycopy(analysisWindow, shift, analysisWindow, 0, analysisSize - shift)
+                System.arraycopy(carry, 0, analysisWindow, analysisSize - shift, incoming)
+                analysisSize = FFT_SIZE
+            }
+            return analysisWindow
+        }
+
         private companion object {
             const val MIN_HOP_SAMPLES = 256
         }
@@ -248,12 +271,14 @@ object MusicDetector {
             for (value in hop) sumSq += value * value
             val rms = kotlin.math.sqrt(sumSq / hopSamples)
             val rmsDb = if (rms <= 1e-9) -120f else (20.0 * log10(rms)).toFloat()
-            val harmony = Autocorrelation.harmonicity(hop, sampleRate)
+            // slidingAnalysis() appends this hop to the window, so it must be called exactly once.
+            val analysis = slidingAnalysis()
+            val harmony = Autocorrelation.harmonicity(analysis, sampleRate)
 
             // Complex pairs need two floats per bin, so the interleaved buffer is 2 * FFT_SIZE.
             val buffer = FloatArray(2 * FFT_SIZE)
-            for (i in 0 until minOf(hopSamples, FFT_SIZE)) {
-                buffer[2 * i] = hop[i] * window[i]
+            for (i in 0 until FFT_SIZE) {
+                buffer[2 * i] = analysis[i] * window[i]
             }
             val magnitudes = FloatArray(FFT_SIZE / 2)
             for (k in 1 until FFT_SIZE / 2) {
