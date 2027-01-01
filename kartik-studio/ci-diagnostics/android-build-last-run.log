@@ -19,29 +19,29 @@ Please add the Kotlin plugin to the common parent project or the root project, t
 If the parent project does not need the plugin, add 'apply false' to the plugin line.
 See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl
 The Kotlin plugin was loaded in the following projects: ':app', ':engine'
-> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
 > Task :engine:processTestResources NO-SOURCE
-> Task :app:generateDebugResValues
 > Task :app:dataBindingMergeDependencyArtifactsDebug
+> Task :app:generateDebugResValues
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:parseDebugLocalResources
-> Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
-> Task :app:dataBindingGenBaseClassesDebug
+> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :app:javaPreCompileDebug
+> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
@@ -81,17 +81,9 @@ CaptionsTest > embedded captions are used when generated ones are missing FAILED
         at org.junit.Assert.assertEquals(Assert.java:146)
         at com.kartikstudio.engine.CaptionsTest.embedded captions are used when generated ones are missing(CaptionsTest.kt:91)
 
-CaptionsTest > hindi and hinglish come from the same recognition pass FAILED
-    org.junit.ComparisonFailure: expected:<kaise ho a[a]p> but was:<kaise ho a[]p>
-        at org.junit.Assert.assertEquals(Assert.java:117)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at com.kartikstudio.engine.CaptionsTest.hindi and hinglish come from the same recognition pass(CaptionsTest.kt:58)
+CaptionsTest > hindi and hinglish come from the same recognition pass PASSED
 
-CaptionsTest > romanizer converts devanagari to readable hinglish FAILED
-    org.junit.ComparisonFailure: expected:<kaise ho a[a]p> but was:<kaise ho a[]p>
-        at org.junit.Assert.assertEquals(Assert.java:117)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at com.kartikstudio.engine.CaptionsTest.romanizer converts devanagari to readable hinglish(CaptionsTest.kt:23)
+CaptionsTest > romanizer converts devanagari to readable hinglish PASSED
 
 CaptionsTest > wrapping respects the configured line count PASSED
 
@@ -143,19 +135,14 @@ MaskInpainterTest > an empty mask leaves the frame untouched PASSED
 
 MaskInpainterTest > keyframe inpainting replaces the overlay on a synthetic video PASSED
 
-MaskInpainterTest > fill is pulled from the surrounding background FAILED
-    java.lang.AssertionError: red channel expected:<51.0> but was:<106.0>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:555)
-        at com.kartikstudio.engine.MaskInpainterTest.fill is pulled from the surrounding background(MaskInpainterTest.kt:57)
+MaskInpainterTest > fill is pulled from the surrounding background PASSED
 
 MaskRasterizerTest > feathering produces a gradient that peaks inside the region FAILED
-    java.lang.AssertionError: the centre of the mask must be fully covered expected:<255> but was:<252>
+    java.lang.AssertionError: the middle must be the strongest part of the mask expected:<19> but was:<252>
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.failNotEquals(Assert.java:835)
         at org.junit.Assert.assertEquals(Assert.java:120)
-        at com.kartikstudio.engine.MaskRasterizerTest.feathering produces a gradient that peaks inside the region(MaskRasterizerTest.kt:59)
+        at com.kartikstudio.engine.MaskRasterizerTest.feathering produces a gradient that peaks inside the region(MaskRasterizerTest.kt:60)
 
 MaskRasterizerTest > presets resolve inside the frame PASSED
 
@@ -173,25 +160,23 @@ MusicDetectorTest > regions keep their timing and are ordered PASSED
 
 MusicDetectorTest > report documents that it is a heuristic PASSED
 
-MusicDetectorTest > speech-like bursts are not flagged as music FAILED
-    java.lang.AssertionError: speech must not be treated as music: [SuspectRegion(startMs=0, endMs=6000, confidence=0.8420139, reasons=[sustained harmonic (tonal) energy, steady rhythmic onset flux, multiple simultaneous spectral peaks])]
+MusicDetectorTest > speech-like bursts are not flagged as music PASSED
+
+MusicDetectorTest > music playing behind speech is detected FAILED
+    java.lang.AssertionError: music under speech should still be flagged
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.assertTrue(Assert.java:42)
-        at org.junit.Assert.assertFalse(Assert.java:65)
-        at com.kartikstudio.engine.MusicDetectorTest.speech-like bursts are not flagged as music(MusicDetectorTest.kt:43)
+        at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:73)
 
-MusicDetectorTest > music playing behind speech is detected PASSED
-
-MusicDetectorTest > white noise is not flagged as music FAILED
-    java.lang.AssertionError: noise must not be treated as music: [SuspectRegion(startMs=0, endMs=6000, confidence=1.0, reasons=[sustained harmonic (tonal) energy, steady rhythmic onset flux, multiple simultaneous spectral peaks])]
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at org.junit.Assert.assertFalse(Assert.java:65)
-        at com.kartikstudio.engine.MusicDetectorTest.white noise is not flagged as music(MusicDetectorTest.kt:35)
+MusicDetectorTest > white noise is not flagged as music PASSED
 
 MusicDetectorTest > very short blips are filtered out PASSED
 
-MusicDetectorTest > a sustained chord is flagged as suspected music PASSED
+MusicDetectorTest > a sustained chord is flagged as suspected music FAILED
+    java.lang.AssertionError: expected at least one suspected region
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.kartikstudio.engine.MusicDetectorTest.a sustained chord is flagged as suspected music(MusicDetectorTest.kt:23)
 
 MusicProtectionTest > duck action attenuates instead of silencing PASSED
 
@@ -219,12 +204,7 @@ ProcessingPipelineTest > missing audio disables audio stages and warns PASSED
 
 ProcessingPipelineTest > progress weights add up to one across enabled stages PASSED
 
-ProcessingPipelineTest > a full configuration enables every processing stage FAILED
-    java.lang.AssertionError
-        at org.junit.Assert.fail(Assert.java:87)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at org.junit.Assert.assertTrue(Assert.java:53)
-        at com.kartikstudio.engine.ProcessingPipelineTest.a full configuration enables every processing stage(ProcessingPipelineTest.kt:49)
+ProcessingPipelineTest > a full configuration enables every processing stage PASSED
 
 ProcessingPipelineTest > replacement without a track degrades to mute and warns PASSED
 
@@ -236,7 +216,7 @@ StreamingAndProgressTest > stage index follows the weighted plan PASSED
 
 StreamingAndProgressTest > streaming detection of a chord matches the batch result PASSED
 
-72 tests completed, 8 failed
+72 tests completed, 4 failed
 
 > Task :engine:test FAILED
 > Task :app:compileDebugKotlin
@@ -251,5 +231,5 @@ Execution failed for task ':engine:test'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 24s
+BUILD FAILED in 1m 37s
 22 actionable tasks: 21 executed, 1 from cache
