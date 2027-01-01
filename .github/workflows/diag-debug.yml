@@ -5,6 +5,9 @@ on:
       - '.github/workflows/diag-debug.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   debug:
     runs-on: ubuntu-latest

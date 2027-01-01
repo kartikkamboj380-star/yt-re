@@ -11,6 +11,9 @@ on:
       - 'kartik-studio/**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android:
     name: test + assemble APK

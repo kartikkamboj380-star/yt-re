@@ -13,6 +13,9 @@ on:
       - 'kartik-studio/engine/**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   engine-tests:
     name: kotlin engine tests
