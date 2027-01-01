@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -49,50 +51,48 @@ jobs:
             kartik-studio/engine/build/reports/tests
       - name: Record build results
         if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p kartik-studio/ci-diagnostics
-          python3 - <<'PY' > kartik-studio/ci-diagnostics/android-build.md
-          import glob, os, xml.etree.ElementTree as ET
-          rows, total = [], dict(tests=0, failures=0, errors=0, skipped=0)
-          for pattern in ('kartik-studio/app/build/test-results/testDebugUnitTest/*.xml',
-                          'kartik-studio/engine/build/test-results/test/*.xml'):
+          python3 - <<'PY' > kartik-studio/ci-diagnostics/android-build.json
+          import glob, json, xml.etree.ElementTree as ET
+          rows, total = [], dict(tests=0, failures=0, errors=0, skipped=0, duration=0.0)
+          for pattern in ('kartik-studio/app/build/test-results/testDebugUnitTest/*.xml', 'kartik-studio/engine/build/test-results/test/*.xml'):
               for path in sorted(glob.glob(pattern)):
                   root = ET.parse(path).getroot()
                   t = int(root.get('tests', 0)); f = int(root.get('failures', 0))
                   e = int(root.get('errors', 0)); s = int(root.get('skipped', 0))
-                  total['tests'] += t; total['failures'] += f; total['errors'] += e
-                  total['skipped'] += s
-                  rows.append(f"- `{root.get('name')}`: {t} tests, {f} failures, {e} errors, {s} skipped")
-          apks = sorted(glob.glob('kartik-studio/app/build/outputs/apk/debug/*.apk'))
-          print("# KARTIK STUDIO android build results\n")
-          print(f"- tests: {total['tests']}")
-          print(f"- failures: {total['failures']}")
-          print(f"- errors: {total['errors']}")
-          print(f"- skipped: {total['skipped']}\n")
-          print("## APK\n")
-          if apks:
-              for apk in apks:
-                  print(f"- `{apk}` ({os.path.getsize(apk) / 1024:.0f} KiB)")
-          else:
-              print("- _no APK produced_")
-          print("\n## Suites\n")
-          print("\n".join(rows) if rows else "_no test results produced_")
+                  total['tests'] += t; total['failures'] += f
+                  total['errors'] += e; total['skipped'] += s
+                  total['duration'] += float(root.get('time', 0))
+                  rows.append({'suite': root.get('name'), 'tests': t, 'failures': f,
+                               'errors': e, 'skipped': s})
+          print(json.dumps({'totals': total, 'suites': rows}, indent=2))
           PY
+          python3 - <<'PY' > /tmp/apk-info.json
+          import glob, json, os
+          apks = [{'path': apk, 'bytes': os.path.getsize(apk)}
+                  for apk in sorted(glob.glob('kartik-studio/app/build/outputs/apk/debug/*.apk'))]
+          print(json.dumps({'apks': apks}, indent=2))
+          PY
+          if [ -s /tmp/apk-info.json ]; then cp /tmp/apk-info.json kartik-studio/ci-diagnostics/android-apk.json; fi
           if [ -f /tmp/android-build.log ]; then
-            tail -c 200000 /tmp/android-build.log > kartik-studio/ci-diagnostics/android-build-last-run.log || true
+            tail -c 120000 /tmp/android-build.log > kartik-studio/ci-diagnostics/android-build-last-run.log || true
           fi
-          publish() {
+          STRIP="${{ secrets.KARTIK_CI_TOKEN }}"
+          [ -n "$STRIP" ] || STRIP="$GH_TOKEN"
+          pub() {
             git config user.name "kartik-studio ci"
             git config user.email "ci@kartikstudio.local"
             for attempt in 1 2 3 4 5; do
-              git add kartik-studio/ci-diagnostics
+              git add -f kartik-studio/ci-diagnostics
               git diff --cached --quiet || git commit -q -m "ci: record android build results"
               git fetch -q origin "${GITHUB_REF_NAME}" || true
               git rebase -q --autostash "origin/${GITHUB_REF_NAME}" >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1 || true
-              if git push -q origin "HEAD:${GITHUB_REF_NAME}"; then return 0; fi
+              if git push -q "https://x-access-token:${STRIP}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"; then return 0; fi
               sleep 5
             done
-            echo "could not publish diagnostics"
             return 0
           }
-          publish
+          pub
