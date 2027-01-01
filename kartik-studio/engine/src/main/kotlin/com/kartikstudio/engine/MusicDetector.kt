@@ -76,8 +76,11 @@ object MusicDetector {
     private const val FFT_SIZE = 1024
     private const val HISTORICAL_RMS_DB = -50f
 
-    /** Below this share of peak energy a hop is considered broadband noise, not music. */
+    /** Below this share of peak energy a hop has no tonal content at all. */
     private const val MIN_TONALITY = 0.18f
+
+    /** Below this share of persistent peaks a hop has no held partials either. */
+    private const val MIN_PURITY = 0.5f
 
     // Weights sum to 1. Peak purity dominates because it is the feature that actually separates
     // sustained music from speech and from hiss; the others refine the confidence.
@@ -199,9 +202,10 @@ object MusicDetector {
         val tonal = (d.tonality / 0.55f).coerceIn(0f, 1f)
         val purity = (d.peakPurity / 0.5f).coerceIn(0f, 1f)
         // Broadband noise can look "harmonic" to an autocorrelation every now and then, but it has
-        // no narrow spectral peaks, so tonality gates the whole score. Peak purity then carries the
-        // most weight: it is what separates a held chord from speech that keeps changing pitch.
-        val gate = if (d.tonality < MIN_TONALITY) 0f else 1f
+        // neither narrow spectral peaks nor stable partials. Both tests have to fail before a hop
+        // is discarded: music under speech has stable peaks even when the speech moves its own.
+        val broadbandNoise = d.tonality < MIN_TONALITY && d.peakPurity < MIN_PURITY
+        val gate = if (broadbandNoise) 0f else 1f
         val score = W_HARMONIC * harmonic + W_FLUX * flux + W_TONALITY * tonal + W_PURITY * purity
         return (score * loudnessGate * gate).coerceIn(0f, 1f)
     }
