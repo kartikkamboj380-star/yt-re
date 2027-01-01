@@ -34,10 +34,14 @@ jobs:
           ls "$ANDROID_HOME/build-tools" || true
       - name: Run unit tests
         working-directory: kartik-studio
-        run: ./gradlew :app:testDebugUnitTest :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/android-build.log
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/android-build.log
       - name: Build debug APK
         working-directory: kartik-studio
-        run: ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee -a /tmp/android-build.log
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee -a /tmp/android-build.log
       - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v5

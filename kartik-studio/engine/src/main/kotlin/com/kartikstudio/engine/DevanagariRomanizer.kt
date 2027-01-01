@@ -42,8 +42,8 @@ object DevanagariRomanizer {
         'प' to "p", 'फ' to "ph", 'ब' to "b", 'भ' to "bh", 'म' to "m",
         'य' to "y", 'र' to "r", 'ल' to "l", 'व' to "v", 'श' to "sh",
         'ष' to "sh", 'स' to "s", 'ह' to "h", 'ळ' to "l",
-        'क़' to "q", 'ख़' to "kh", 'ग़' to "gh", 'ज़' to "z", 'ड़' to "r",
-        'ढ़' to "rh", 'फ़' to "f",
+        // Nukta forms (क़, ख़, ...) are two code points: the base consonant plus U+093C, which the
+        // sign table below drops, so the base letter's romanisation is used.
     )
 
     private val signs = mapOf(

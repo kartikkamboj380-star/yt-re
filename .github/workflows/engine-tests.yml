@@ -30,7 +30,9 @@ jobs:
           java-version: '17'
       - name: Run engine unit tests
         working-directory: kartik-studio
-        run: ./gradlew :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/gradle.log
+        run: |
+          set -o pipefail
+          ./gradlew :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/gradle.log
       - name: Publish test report
         if: always()
         uses: actions/upload-artifact@v5

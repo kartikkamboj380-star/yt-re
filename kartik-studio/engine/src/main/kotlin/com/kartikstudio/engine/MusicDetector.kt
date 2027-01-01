@@ -65,7 +65,7 @@ object MusicDetector {
         }
         val avgHarmonic = descriptors.map { it.harmonicRatio }.average().toFloat()
         val avgFlux = descriptors.map { it.spectralFlux }.average().toFloat()
-        val avgPeaks = descriptors.map { it.peakCount.toFloat() }.average()
+        val avgPeaks = descriptors.map { it.peakCount.toFloat() }.average().toFloat()
 
         if (!config.enabled) {
             return MusicDetectionReport(emptyList(), descriptors.size, avgHarmonic, avgFlux, avgPeaks)

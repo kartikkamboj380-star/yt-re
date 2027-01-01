@@ -89,7 +89,7 @@ object GainEnvelope {
         val hopCount = ((durationMs + hopMs - 1) / hopMs).toInt().coerceAtLeast(1)
         val gains = FloatArray(hopCount) { 1f }
         for (entry in plan.actions) {
-            val duck = 10.0f.pow(entry.duckDb / 20f)
+            val duck = Math.pow(10.0, (entry.duckDb / 20f).toDouble()).toFloat()
             val target = when (entry.action) {
                 MusicAction.NONE -> 1f
                 MusicAction.DUCK -> duck
