@@ -19,24 +19,24 @@ Please add the Kotlin plugin to the common parent project or the root project, t
 If the parent project does not need the plugin, add 'apply false' to the plugin line.
 See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl
 The Kotlin plugin was loaded in the following projects: ':app', ':engine'
-> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
 > Task :engine:processTestResources NO-SOURCE
-> Task :app:generateDebugResValues
 > Task :app:dataBindingMergeDependencyArtifactsDebug
+> Task :app:generateDebugResValues
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:parseDebugLocalResources
-> Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugAarMetadata
+> Task :app:dataBindingGenBaseClassesDebug
+> Task :app:mapDebugSourceSetPaths
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
-> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
@@ -53,49 +53,21 @@ e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:50 Argument already passed for this parameter.
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:50 Argument already passed for this parameter.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:80:27 Unresolved reference 'pow'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:9 None of the following candidates is applicable:
-static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
-static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
-static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
-static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
-static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
-static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:9 None of the following candidates is applicable:
-static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
-static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
-static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
-static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
-static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
-static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:9 None of the following candidates is applicable:
-static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
-static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
-static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
-static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
-static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
-static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:37 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:43 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:46 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:39 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:45 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:48 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:44 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:47 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
 
 > Task :app:compileDebugKotlin
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:219:47 No parameter with name 'speechRequested' found.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:219:47 No value passed for parameter 'runSpeech'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:264:37 Unresolved reference 'indeterminate'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:273:37 Unresolved reference 'indeterminate'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/StudioController.kt:344:14 Returns are prohibited for functions with an expression body. Use block body '{...}'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/StudioController.kt:359:53 Unresolved reference 'ERROR_CODE_IO_OUT_OF_STORAGE_SPACE'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/ExportEngine.kt:151:17 'onFallbackApplied' overrides nothing.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/ExportEngine.kt:171:47 Unresolved reference 'PROGRESS_STATE_ERROR'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/ExportEngine.kt:172:42 Unresolved reference 'PROGRESS_STATE_ERROR'.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/VideoEffects.kt:123:37 Argument type mismatch: actual type is 'com.google.common.collect.ImmutableList<androidx.media3.effect.BitmapOverlay!>!', but 'com.google.common.collect.ImmutableList<androidx.media3.effect.TextureOverlay>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/WatermarkOverlay.kt:65:37 Argument type mismatch: actual type is 'com.google.common.collect.ImmutableList<androidx.media3.effect.BitmapOverlay!>!', but 'com.google.common.collect.ImmutableList<androidx.media3.effect.TextureOverlay>' was expected.
-
-> Task :app:compileDebugKotlin FAILED
 w: Detected multiple Kotlin daemon sessions at 
 
-FAILURE: Build completed with 2 failures.
+FAILURE: Build failed with an exception.
 
-1: Task failed with an exception.
------------
 * What went wrong:
 Execution failed for task ':engine:compileTestKotlin'.
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
@@ -106,21 +78,6 @@ Execution failed for task ':engine:compileTestKotlin'.
 > Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
-==============================================================================
 
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
-
-BUILD FAILED in 1m 5s
+BUILD FAILED in 1m 39s
 21 actionable tasks: 20 executed, 1 from cache
