@@ -25,13 +25,13 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
 > Task :engine:processTestResources NO-SOURCE
-> Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResValues
+> Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:parseDebugLocalResources
-> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:mergeDebugResources
@@ -220,5 +220,5 @@ Execution failed for task ':engine:test'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 42s
+BUILD FAILED in 1m 7s
 22 actionable tasks: 21 executed, 1 from cache
