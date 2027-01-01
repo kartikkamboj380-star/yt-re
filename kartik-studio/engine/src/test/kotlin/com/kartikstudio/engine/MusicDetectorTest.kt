@@ -10,6 +10,18 @@ class MusicDetectorTest {
     private val sampleRate = 16_000
     private val hopMs = 250L
 
+    /** Compact description of the first few analysis hops, used in failure messages. */
+    private fun describe(descriptors: List<AudioDescriptor>): String {
+        if (descriptors.isEmpty()) return "none"
+        return descriptors.take(4).joinToString(" | ") { d ->
+            "rms=${"%.1f".format(java.util.Locale.US, d.rmsDb)}" +
+                " flux=${"%.3f".format(java.util.Locale.US, d.spectralFlux)}" +
+                " harm=${"%.3f".format(java.util.Locale.US, d.harmonicRatio)}" +
+                " peaks=${d.peakCount}" +
+                " ton=${"%.3f".format(java.util.Locale.US, d.tonality)}"
+        }
+    }
+
     @Test
     fun `a sustained chord is flagged as suspected music`() {
         val chord = TestSignals.mix(
@@ -20,7 +32,11 @@ class MusicDetectorTest {
         val descriptors = MusicDetector.describe(chord, sampleRate, hopMs)
         val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
 
-        assertTrue("expected at least one suspected region", report.hasRegions)
+        assertTrue(
+            "expected at least one suspected region; descriptors=" + describe(descriptors) +
+                " report=" + report.regions,
+            report.hasRegions,
+        )
         val region = report.regions.first()
         assertTrue("confidence ${region.confidence} should clear the threshold", region.confidence >= 0.55f)
         assertTrue("region should cover most of the clip", region.durationMs > 3_000)
@@ -70,7 +86,11 @@ class MusicDetectorTest {
         val mixed = TestSignals.mix(music, speech)
         val descriptors = MusicDetector.describe(mixed, sampleRate, hopMs)
         val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
-        assertTrue("music under speech should still be flagged", report.hasRegions)
+        assertTrue(
+            "music under speech should still be flagged; descriptors=" + describe(descriptors) +
+                " report=" + report.regions,
+            report.hasRegions,
+        )
     }
 
     @Test

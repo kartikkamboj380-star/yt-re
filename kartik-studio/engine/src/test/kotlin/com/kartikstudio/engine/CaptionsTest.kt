@@ -12,10 +12,11 @@ class CaptionsTest {
         cues = listOf(CaptionCue(0, 2_000, "कैसे हो आप", CaptionLanguage.HINDI)),
         origin = CaptionTrack.Origin.GENERATED,
     )
+    /** Stands for captions that were already inside the container. */
     private val englishTrack = CaptionTrack(
         language = CaptionLanguage.ENGLISH,
         cues = listOf(CaptionCue(0, 2_000, "How are you", CaptionLanguage.ENGLISH)),
-        origin = CaptionTrack.Origin.GENERATED,
+        origin = CaptionTrack.Origin.EMBEDDED,
     )
 
     @Test
