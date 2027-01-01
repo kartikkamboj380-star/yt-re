@@ -1,10 +1,10 @@
 {
   "totals": {
     "tests": 72,
-    "failures": 8,
+    "failures": 4,
     "errors": 0,
     "skipped": 0,
-    "duration": 0.5119999999999999
+    "duration": 0.393
   },
   "suites": [
     {
@@ -17,7 +17,7 @@
     {
       "suite": "com.kartikstudio.engine.CaptionsTest",
       "tests": 10,
-      "failures": 3,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
@@ -38,7 +38,7 @@
     {
       "suite": "com.kartikstudio.engine.MaskInpainterTest",
       "tests": 6,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
@@ -66,7 +66,7 @@
     {
       "suite": "com.kartikstudio.engine.ProcessingPipelineTest",
       "tests": 7,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
