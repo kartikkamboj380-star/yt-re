@@ -136,4 +136,4 @@ switched off and only embedded subtitles will be used.
 
 Each workflow publishes machine-readable results into `kartik-studio/ci-diagnostics/`
 (`engine-tests.json`, `android-build.json`, `android-apk.json`) and force-adds them, because the
-YT-RE `.gitignore` contains `build/`.
+YT-RE `.gitignore` contains `build/` (see `kartik-studio/ci-diagnostics/README.md`).

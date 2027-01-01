@@ -84,9 +84,6 @@ jobs:
           print(json.dumps({'apks': apks}, indent=2))
           PY
           if [ -s /tmp/apk-info.json ]; then cp /tmp/apk-info.json kartik-studio/ci-diagnostics/android-apk.json; fi
-          if [ -f /tmp/android-build.log ]; then
-            tail -c 120000 /tmp/android-build.log > kartik-studio/ci-diagnostics/android-build-last-run.log || true
-          fi
           STRIP="${{ secrets.KARTIK_CI_TOKEN }}"
           [ -n "$STRIP" ] || STRIP="$GH_TOKEN"
           pub() {
