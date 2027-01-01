@@ -216,7 +216,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startAnalysis() {
         val uri = selectedUri ?: return
-        controller.load(uri, currentConfig(), speechRequested = speechRequested)
+        controller.load(uri, currentConfig(), runSpeech = speechRequested)
     }
 
     private fun startExport() {
@@ -261,7 +261,6 @@ class MainActivity : AppCompatActivity() {
             }
             is StudioController.State.Analysing -> {
                 binding.progressBar.visibility = android.view.View.VISIBLE
-                binding.progressBar.indeterminate = false
                 binding.progressBar.progress = (state.fraction * 100).toInt()
                 binding.statusText.text = "Analysing: ${state.stage}"
                 binding.buttonExport.isEnabled = false
@@ -270,7 +269,6 @@ class MainActivity : AppCompatActivity() {
             is StudioController.State.Ready -> renderReady(state)
             is StudioController.State.Exporting -> {
                 binding.progressBar.visibility = android.view.View.VISIBLE
-                binding.progressBar.indeterminate = false
                 binding.progressBar.progress = (state.overallFraction * 100).toInt()
                 binding.statusText.text = String.format(
                     Locale.US, "%s — %s (%.0f%%)",

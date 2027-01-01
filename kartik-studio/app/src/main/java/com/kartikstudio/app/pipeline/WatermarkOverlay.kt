@@ -44,7 +44,7 @@ object WatermarkOverlay {
         strength: Float,
     ): List<Effect> {
         if (keyframes.isEmpty() || strength <= 0f) return emptyList()
-        val overlays = ImmutableList.Builder<BitmapOverlay>()
+        val overlays = ImmutableList.Builder<androidx.media3.effect.TextureOverlay>()
         val count = keyframes.size
         for (index in 0 until count) {
             val current = keyframes[index]

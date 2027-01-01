@@ -116,7 +116,7 @@ object CaptionBurnIn {
         backgroundColor: Int,
     ): List<Effect> {
         if (tracks.isEmpty()) return emptyList()
-        val overlays = ImmutableList.Builder<BitmapOverlay>()
+        val overlays = ImmutableList.Builder<androidx.media3.effect.TextureOverlay>()
         for (track in tracks) {
             overlays.add(CaptionOverlay(track.cues, textSizePx, textColor, backgroundColor))
         }

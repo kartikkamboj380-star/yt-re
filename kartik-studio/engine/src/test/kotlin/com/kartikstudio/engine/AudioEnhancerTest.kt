@@ -55,7 +55,7 @@ class AudioEnhancerTest {
 
     @Test
     fun `limiter never exceeds the ceiling`() {
-        val limiter = AudioEnhancer.GainLimiter(gain = 8f, ceiling = 0.9f, sampleRate = sampleRate)
+        val limiter = AudioEnhancer.GainLimiter(gain = 8f, ceiling = 0.9f, sampleRate = this.sampleRate)
         var peak = 0f
         val source = sine(440f, 500, sampleRate, amplitude = 0.9f)
         for (sample in source) {
@@ -67,7 +67,7 @@ class AudioEnhancerTest {
 
     @Test
     fun `limiter applies the configured gain below the ceiling`() {
-        val limiter = AudioEnhancer.GainLimiter(gain = 2f, ceiling = 1f, sampleRate = sampleRate)
+        val limiter = AudioEnhancer.GainLimiter(gain = 2f, ceiling = 1f, sampleRate = this.sampleRate)
         val source = sine(440f, 100, sampleRate, amplitude = 0.1f)
         var peak = 0f
         for (sample in source) peak = maxOf(peak, abs(limiter.process(sample)))
@@ -77,7 +77,7 @@ class AudioEnhancerTest {
     @Test
     fun `gain computation targets the requested loudness`() {
         val gain = AudioEnhancer.gainForTarget(-30f, -16f)
-        assertEquals(10.0.pow(14.0 / 20.0).toFloat(), gain, 0.01f)
+        assertEquals(Math.pow(10.0, 14.0 / 20.0).toFloat(), gain, 0.01f)
     }
 
     @Test
@@ -98,7 +98,7 @@ class AudioEnhancerTest {
         assertTrue("quiet input needs substantial gain", gain > 3f)
 
         val filters = AudioEnhancer.filterChain(sampleRate, config).map { Biquad(it) }
-        val limiter = AudioEnhancer.GainLimiter(gain, 0.89f, sampleRate)
+        val limiter = AudioEnhancer.GainLimiter(gain, 0.89f, this.sampleRate)
         var peak = 0f
         for (sample in input) {
             var value = sample

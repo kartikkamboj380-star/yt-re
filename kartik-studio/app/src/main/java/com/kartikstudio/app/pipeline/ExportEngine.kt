@@ -17,6 +17,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.TransformationRequest
 import com.kartikstudio.engine.AudioEnhancer
 import com.kartikstudio.engine.ExportPlan
 import com.kartikstudio.engine.GainEnvelope
@@ -133,7 +134,14 @@ class ExportEngine(private val context: Context) {
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                    if (cancelled) listener.onCancelled() else listener.onCompleted(output, warnings)
+                    if (cancelled) {
+                        // Media3 still reports the cancelled output; delete the partial file so the
+                        // user is never left with a truncated video.
+                        runCatching { if (output.exists()) output.delete() }
+                        listener.onCancelled()
+                    } else {
+                        listener.onCompleted(output, warnings)
+                    }
                 }
 
                 override fun onError(
@@ -142,6 +150,7 @@ class ExportEngine(private val context: Context) {
                     exception: ExportException,
                 ) {
                     if (cancelled) {
+                        runCatching { if (output.exists()) output.delete() }
                         listener.onCancelled()
                     } else {
                         listener.onFailed(exception, enabledStages.firstOrNull()?.name ?: "Export")
@@ -150,14 +159,14 @@ class ExportEngine(private val context: Context) {
 
                 override fun onFallbackApplied(
                     composition: Composition,
-                    inputFormat: androidx.media3.common.Format,
-                    requestedOutputFormat: androidx.media3.common.Format,
+                    originalTransformationRequest: TransformationRequest,
+                    fallbackTransformationRequest: TransformationRequest,
                 ) {
-                    val actual = requestedOutputFormat.sampleMimeType ?: "a supported format"
-                    warnings.add(
-                        "This device could not encode ${requestedOutputFormat.sampleMimeType ?: "the requested format"}, " +
-                            "so the export fell back to $actual."
-                    )
+                    val requested = originalTransformationRequest.videoMimeType ?: "the requested format"
+                    val actual = fallbackTransformationRequest.videoMimeType ?: "a supported format"
+                    val message = "This device could not encode $requested, so the export fell back " +
+                        "to $actual."
+                    if (!warnings.contains(message)) warnings.add(message)
                 }
             })
             .build()
@@ -168,8 +177,7 @@ class ExportEngine(private val context: Context) {
             val startedAt = System.currentTimeMillis()
             while (!cancelled && !Thread.currentThread().isInterrupted) {
                 val state = runCatching { transformer.getProgress(holder) }
-                    .getOrDefault(Transformer.PROGRESS_STATE_ERROR)
-                if (state == Transformer.PROGRESS_STATE_ERROR) break
+                    .getOrDefault(Transformer.PROGRESS_STATE_UNAVAILABLE)
                 if (state == Transformer.PROGRESS_STATE_UNAVAILABLE) break
                 if (state == Transformer.PROGRESS_STATE_NOT_STARTED &&
                     System.currentTimeMillis() - startedAt > 8_000

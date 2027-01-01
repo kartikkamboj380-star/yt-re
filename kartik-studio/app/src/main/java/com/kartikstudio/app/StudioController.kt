@@ -336,15 +336,18 @@ class StudioController(private val context: Context) {
         }
     }
 
-    private fun copyToCache(uri: Uri): File? = try {
-        val directory = File(context.cacheDir, "source").apply { mkdirs() }
-        val target = File(directory, "input_${System.currentTimeMillis()}.mp4")
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            target.outputStream().use { output -> input.copyTo(output) }
-        } ?: return null
-        target
-    } catch (error: Exception) {
-        null
+    private fun copyToCache(uri: Uri): File? {
+        return try {
+            val directory = File(context.cacheDir, "source").apply { mkdirs() }
+            val target = File(directory, "input_${System.currentTimeMillis()}.mp4")
+            val stream = context.contentResolver.openInputStream(uri) ?: return null
+            stream.use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+            target
+        } catch (error: Exception) {
+            null
+        }
     }
 
     private fun describeExportError(error: androidx.media3.transformer.ExportException): String = when (error.errorCode) {
@@ -356,8 +359,18 @@ class StudioController(private val context: Context) {
             "The source file disappeared during export."
         androidx.media3.transformer.ExportException.ERROR_CODE_IO_NO_PERMISSION ->
             "Storage permission was denied for the output location."
-        androidx.media3.transformer.ExportException.ERROR_CODE_IO_OUT_OF_STORAGE_SPACE ->
-            "Not enough free storage for the export."
+        androidx.media3.transformer.ExportException.ERROR_CODE_DECODER_INIT_FAILED ->
+            "This device could not start the video decoder."
+        androidx.media3.transformer.ExportException.ERROR_CODE_ENCODER_INIT_FAILED ->
+            "This device could not start the H.264/AAC encoder."
+        androidx.media3.transformer.ExportException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED ->
+            "A video effect failed while rendering a frame."
+        androidx.media3.transformer.ExportException.ERROR_CODE_AUDIO_PROCESSING_FAILED ->
+            "An audio effect failed while rendering."
+        androidx.media3.transformer.ExportException.ERROR_CODE_DECODING_FAILED ->
+            "The source video could not be decoded."
+        androidx.media3.transformer.ExportException.ERROR_CODE_ENCODING_FAILED ->
+            "The video could not be re-encoded."
         androidx.media3.transformer.ExportException.ERROR_CODE_MUXING_FAILED ->
             "The final MP4 could not be written."
         else -> error.message ?: "Export failed (code ${error.errorCode})."
