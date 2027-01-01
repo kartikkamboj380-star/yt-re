@@ -1,10 +1,10 @@
 {
   "totals": {
     "tests": 72,
-    "failures": 3,
+    "failures": 2,
     "errors": 0,
     "skipped": 0,
-    "duration": 0.39000000000000007
+    "duration": 0.37500000000000006
   },
   "suites": [
     {
@@ -17,7 +17,7 @@
     {
       "suite": "com.kartikstudio.engine.CaptionsTest",
       "tests": 10,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
