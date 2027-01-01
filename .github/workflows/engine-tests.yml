@@ -18,8 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -34,14 +32,37 @@ jobs:
         with:
           name: engine-test-report
           path: kartik-studio/engine/build/reports/tests/test
-      - name: Publish diagnostics on failure
-        if: failure() && github.event_name == 'push'
+      - name: Record test results
+        if: always() && github.event_name == 'push'
         run: |
+          set -e
           mkdir -p kartik-studio/ci-diagnostics
-          cp /tmp/gradle.log "kartik-studio/ci-diagnostics/engine-run-${{ github.run_id }}.log"
+          python3 - <<'PY' > kartik-studio/ci-diagnostics/engine-tests.md
+          import glob, os, xml.etree.ElementTree as ET
+          rows, total = [], dict(tests=0, failures=0, errors=0, skipped=0, time=0.0)
+          for path in sorted(glob.glob('kartik-studio/engine/build/test-results/test/*.xml')):
+              root = ET.parse(path).getroot()
+              t = int(root.get('tests', 0)); f = int(root.get('failures', 0))
+              e = int(root.get('errors', 0)); s = int(root.get('skipped', 0))
+              total['tests'] += t; total['failures'] += f; total['errors'] += e
+              total['skipped'] += s; total['time'] += float(root.get('time', 0))
+              rows.append(f"- `{root.get('name')}`: {t} tests, {f} failures, {e} errors, {s} skipped")
+          print("# KARTIK STUDIO engine test results\n")
+          print(f"- tests: {total['tests']}")
+          print(f"- failures: {total['failures']}")
+          print(f"- errors: {total['errors']}")
+          print(f"- skipped: {total['skipped']}")
+          print(f"- duration: {total['time']:.1f}s\n")
+          print("## Suites\n")
+          print("\n".join(rows) if rows else "_no test results produced_")
+          PY
+          if [ ! -s kartik-studio/ci-diagnostics/engine-tests.md ]; then
+            echo "no results" > kartik-studio/ci-diagnostics/engine-tests.md
+          fi
+          cp /tmp/gradle.log kartik-studio/ci-diagnostics/engine-last-run.log || true
           git config user.name "kartik-studio ci"
           git config user.email "ci@kartikstudio.local"
           git add kartik-studio/ci-diagnostics
-          git commit -q -m "ci: engine diagnostics for run ${{ github.run_id }}"
+          git diff --cached --quiet || git commit -q -m "ci: record engine test results"
           git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
-          git push -q origin "HEAD:${GITHUB_REF_NAME}"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}" || true
