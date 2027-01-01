@@ -15,6 +15,7 @@ import kotlin.math.roundToInt
  * @property peakCount number of prominent spectral peaks, an indicator of chords or melody.
  * @property centroid Hz, brightness of the spectrum.
  * @property tonality narrow peak energy / total energy, a noise-vs-tone discriminator.
+ * @property peakPurity share of spectral peaks that persist from the previous hop.
  */
 data class AudioDescriptor(
     val timestampMs: Long,
@@ -30,6 +31,14 @@ data class AudioDescriptor(
      * their energy evenly and score low. This is what separates music from hiss and cymbal noise.
      */
     val tonality: Float,
+    /**
+     * Fraction of this hop's spectral peaks that were also present (within one bin) in the previous
+     * hop.
+     *
+     * Held notes and chords keep their partials at the same frequencies, so this is high (~1.0) for
+     * music. Speech glides through pitches and syllabic noise reshuffles its peaks, so it stays low.
+     */
+    val peakPurity: Float,
 )
 
 /** Result of a protected-music scan. */
@@ -69,6 +78,16 @@ object MusicDetector {
 
     /** Below this share of peak energy a hop is considered broadband noise, not music. */
     private const val MIN_TONALITY = 0.18f
+
+    // Weights sum to 1. Peak purity dominates because it is the feature that actually separates
+    // sustained music from speech and from hiss; the others refine the confidence.
+    private const val W_HARMONIC = 0.15f
+    private const val W_FLUX = 0.10f
+    private const val W_TONALITY = 0.15f
+    private const val W_PURITY = 0.60f
+
+    /** A peak counts as "the same partial" if it moved by at most this many FFT bins. */
+    private const val PURITY_TOLERANCE_BINS = 1
 
     fun detect(descriptors: List<AudioDescriptor>, config: MusicDetectionConfig): MusicDetectionReport {
         if (descriptors.isEmpty()) {
@@ -177,13 +196,14 @@ object MusicDetector {
         }
         val harmonic = (d.harmonicRatio / 0.55f).coerceIn(0f, 1f)
         val flux = (d.spectralFlux / 0.35f).coerceIn(0f, 1f)
-        val peaks = (d.peakCount / 5f).coerceIn(0f, 1f)
         val tonal = (d.tonality / 0.55f).coerceIn(0f, 1f)
+        val purity = (d.peakPurity / 0.5f).coerceIn(0f, 1f)
         // Broadband noise can look "harmonic" to an autocorrelation every now and then, but it has
-        // no narrow spectral peaks, so tonality gates the whole score.
+        // no narrow spectral peaks, so tonality gates the whole score. Peak purity then carries the
+        // most weight: it is what separates a held chord from speech that keeps changing pitch.
         val gate = if (d.tonality < MIN_TONALITY) 0f else 1f
-        return ((harmonic * 0.35f + flux * 0.25f + peaks * 0.20f + tonal * 0.20f) * loudnessGate * gate)
-            .coerceIn(0f, 1f)
+        val score = W_HARMONIC * harmonic + W_FLUX * flux + W_TONALITY * tonal + W_PURITY * purity
+        return (score * loudnessGate * gate).coerceIn(0f, 1f)
     }
 
     private fun reasonsFor(descriptors: List<AudioDescriptor>): List<String> {
@@ -191,11 +211,11 @@ object MusicDetector {
         val reasons = ArrayList<String>()
         val harmonic = descriptors.map { it.harmonicRatio }.average()
         val flux = descriptors.map { it.spectralFlux }.average()
-        val peaks = descriptors.map { it.peakCount }.average()
+        val purity = descriptors.map { it.peakPurity }.average()
         val tonality = descriptors.map { it.tonality }.average()
         if (harmonic >= 0.42f) reasons.add("sustained harmonic (tonal) energy")
         if (flux >= 0.22f) reasons.add("steady rhythmic onset flux")
-        if (peaks >= 3.5f) reasons.add("multiple simultaneous spectral peaks")
+        if (purity >= 0.5f) reasons.add("stable spectral peaks held across hops")
         if (tonality >= 0.3f) reasons.add("narrow spectral peaks typical of notes/chords")
         return reasons
     }
@@ -227,6 +247,9 @@ object MusicDetector {
          */
         private val analysisWindow = FloatArray(FFT_SIZE)
         private var analysisSize = 0
+
+        /** Peak bins of the previous hop, used to measure how stable the partials are. */
+        private var previousPeakBins: IntArray = IntArray(0)
 
         fun accept(samples: FloatArray, offset: Int = 0, length: Int = samples.size - offset) {
             var read = 0
@@ -293,6 +316,9 @@ object MusicDetector {
             val peaks = peakCount(magnitudes)
             val centroid = centroid(magnitudes, sampleRate)
             val tonal = tonality(magnitudes)
+            val currentPeaks = peakBins(magnitudes)
+            val purity = peakPurity(currentPeaks, previousPeakBins)
+            previousPeakBins = currentPeaks
             System.arraycopy(magnitudes, 0, previousSpectrum, 0, FFT_SIZE / 2)
 
             val timestampMs = consumedSamples * 1000L / sampleRate + hopSamples * 500L / sampleRate
@@ -306,6 +332,7 @@ object MusicDetector {
                     peakCount = peaks,
                     centroid = centroid,
                     tonality = tonal,
+                    peakPurity = purity,
                 )
             )
         }
@@ -364,6 +391,43 @@ object MusicDetector {
         }
         if (total <= 1e-9) return 0f
         return (peakEnergy / total).toFloat().coerceIn(0f, 1f)
+    }
+
+    /**
+     * Bins that hold a prominent local maximum.
+     *
+     * A peak has to clear 15% of the loudest bin in the frame, and peaks closer than three bins
+     * apart are merged so a window main lobe is not counted twice.
+     */
+    private fun peakBins(magnitudes: FloatArray): IntArray {
+        var max = 0f
+        for (value in magnitudes) if (value > max) max = value
+        if (max <= 1e-9f) return IntArray(0)
+        val threshold = max * 0.15f
+        val bins = ArrayList<Int>()
+        for (k in 2 until magnitudes.size - 1) {
+            val value = magnitudes[k]
+            if (value > threshold && value > magnitudes[k - 1] && value >= magnitudes[k + 1]) {
+                if (bins.isNotEmpty() && k - bins[bins.size - 1] < 3) continue
+                bins.add(k)
+            }
+        }
+        return bins.toIntArray()
+    }
+
+    /** Share of [current] peaks that also appeared in [previous] (within the tolerance). */
+    private fun peakPurity(current: IntArray, previous: IntArray): Float {
+        if (current.isEmpty() || previous.isEmpty()) return 0f
+        var matched = 0
+        for (bin in current) {
+            for (other in previous) {
+                if (abs(bin - other) <= PURITY_TOLERANCE_BINS) {
+                    matched++
+                    break
+                }
+            }
+        }
+        return matched.toFloat() / current.size
     }
 
     private fun peakCount(magnitudes: FloatArray): Int {

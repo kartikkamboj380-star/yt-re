@@ -18,7 +18,8 @@ class MusicDetectorTest {
                 " flux=${"%.3f".format(java.util.Locale.US, d.spectralFlux)}" +
                 " harm=${"%.3f".format(java.util.Locale.US, d.harmonicRatio)}" +
                 " peaks=${d.peakCount}" +
-                " ton=${"%.3f".format(java.util.Locale.US, d.tonality)}"
+                " ton=${"%.3f".format(java.util.Locale.US, d.tonality)}" +
+                " purity=${"%.2f".format(java.util.Locale.US, d.peakPurity)}"
         }
     }
 
@@ -119,7 +120,7 @@ class MusicDetectorTest {
     @Test
     fun `very short blips are filtered out`() {
         val descriptors = listOf(
-            AudioDescriptor(1_000, -20f, 0.5f, 0.9f, 8, 900f, tonality = 0.6f),
+            AudioDescriptor(1_000, -20f, 0.5f, 0.9f, 8, 900f, tonality = 0.6f, peakPurity = 0.9f),
         )
         val report = MusicDetector.detect(descriptors, MusicDetectionConfig(minRegionMs = 5_000))
         assertFalse("a 250 ms blip must not create a region", report.hasRegions)
