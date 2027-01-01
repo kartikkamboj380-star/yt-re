@@ -57,7 +57,7 @@ class AudioEnhancerTest {
     fun `limiter never exceeds the ceiling`() {
         val limiter = AudioEnhancer.GainLimiter(gain = 8f, ceiling = 0.9f, rateHz = sampleRate)
         var peak = 0f
-        val source = sine(440f, 500, sampleRate, amplitude = 0.9f)
+        val source = sine(440f, 500, amplitude = 0.9f)
         for (sample in source) {
             val processed = limiter.process(sample)
             peak = maxOf(peak, abs(processed))
@@ -68,7 +68,7 @@ class AudioEnhancerTest {
     @Test
     fun `limiter applies the configured gain below the ceiling`() {
         val limiter = AudioEnhancer.GainLimiter(gain = 2f, ceiling = 1f, rateHz = sampleRate)
-        val source = sine(440f, 100, sampleRate, amplitude = 0.1f)
+        val source = sine(440f, 100, amplitude = 0.1f)
         var peak = 0f
         for (sample in source) peak = maxOf(peak, abs(limiter.process(sample)))
         assertEquals(0.2f, peak, 0.02f)
