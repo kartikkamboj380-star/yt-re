@@ -40,3 +40,12 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Kartik Studio - local Python virtualenv (never commit the interpreter or
+# the ffmpeg binary that imageio-ffmpeg downloads into it)
+/.venv/
+/kartik-studio/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/kartik-studio/.kartik-work/
