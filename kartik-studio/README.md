@@ -106,6 +106,21 @@ which is why the progress bar and the stage list agree.
 Permissions: `RECORD_AUDIO` (only for on-device caption generation via acoustic loopback),
 `POST_NOTIFICATIONS`, and a `FileProvider` for opening/sharing the export.
 
+## Verified results
+
+Last verified run on `arena/9fc4ddc8-yt-re` (GitHub Actions, `ubuntu-latest`, JDK 17, Android SDK 34):
+
+| Check | Result |
+| --- | --- |
+| `:engine:test` + `:app:testDebugUnitTest` | **76 tests, 0 failures, 0 errors, 0 skipped** |
+| `:app:assembleDebug` | **BUILD SUCCESSFUL** |
+| APK artifact | `kartik-studio-debug-apk` (7.92 MB zipped, 9.19 MB APK) |
+| Test report artifact | `android-test-reports` |
+
+Suites: `AppLayerTest` 4, `AudioEnhancerTest`10, `CaptionsTest` 10, `FilterPlannerTest` 7,
+`FrameAnalyzerTest` 6, `MaskInpainterTest` 6, `MaskRasterizerTest` 5, `MusicDetectorTest` 9,
+`MusicProtectionTest` 9, `ProcessingPipelineTest` 7, `StreamingAndProgressTest` 3.
+
 ## Build and test
 
 ```bash
@@ -125,6 +140,26 @@ Requirements: JDK 17 and the Android SDK (compileSdk 34, build-tools 34.0.0). Bo
 Both workflows also write machine-readable results to `kartik-studio/ci-diagnostics/`
 (`*-tests.json`, `android-apk.json`) and force-add them (the YT-RE `.gitignore` contains `build/`,
 so anything named `android-build.md` would be ignored).
+
+## What is verified and what is not
+
+Verified on CI (automated, reproducible):
+
+* every engine algorithm (mask geometry, inpainting, filter planning, biquad design, music
+  detection, caption pipeline, Devanagari romanisation, export planning) against synthetic signals;
+* the app module compiles, its unit tests pass, and a debug APK is produced and uploaded.
+
+**Not** verified in this environment, because no Android device or emulator was available:
+
+* on-device end-to-end export of a real video through Media3 (the code paths are written against
+  Media3 1.4.1's public API and compile, but a real encode/decode round trip has not been executed
+  here);
+* the acoustic-loopback speech recognition, which needs `RECORD_AUDIO` and a device with a speech
+  service;
+* how a given device's GL driver renders the unsharp mask and the caption/watermark overlays.
+
+The first thing to run on real hardware is: import a 10 s clip, enable every stage, export, and
+compare the result with the plan shown in the stage list.
 
 ## Privacy
 

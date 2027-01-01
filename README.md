@@ -1,6 +1,18 @@
 # YouTube App Reverse Engineering Suite
 YT-RE provides several facilities aiding the YouTube Android app reverse engineering process. These include our own set of deobfuscation mappings, tracking of obfuscated artifacts across releases, integration with several well-known reverse engineering tools and a local Git repository generator.
 
+## KARTIK STUDIO (Android app)
+
+This repository also contains **KARTIK STUDIO**, an Android video-processing app built on top of the
+YouTube reverse-engineering work in this repo. It imports a video, analyses it, and exports a
+processed MP4 with automatic video filters, audio enhancement, Hindi/English/Hinglish captions,
+copyright-music muting/replacement and watermark removal.
+
+It lives in [`kartik-studio/`](kartik-studio/README.md) as an independent Gradle project, so it does
+not touch the YT-RE build, mappings or task list described below. See
+[`kartik-studio/README.md`](kartik-studio/README.md) for the architecture, the exact technical
+limitations, and the build/test commands.
+
 ## Getting Started
 1. Clone the repo.
 2. Download the correct version (see current branch name) of the YouTube APK, preferably from [APKMirror](https://www.apkmirror.com/apk/google-inc/youtube/) (`nodpi` is the default).
