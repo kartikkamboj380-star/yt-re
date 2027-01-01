@@ -6,6 +6,7 @@ on:
       - 'kartik-studio/engine/**'
       - 'kartik-studio/gradle/**'
       - 'kartik-studio/*.kts'
+      - 'kartik-studio/gradle.properties'
       - '.github/workflows/engine-tests.yml'
   pull_request:
     paths:
@@ -23,7 +24,6 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Run engine unit tests
-        id: gradle
         working-directory: kartik-studio
         run: ./gradlew :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/gradle.log
       - name: Publish test report
@@ -35,10 +35,9 @@ jobs:
       - name: Record test results
         if: always() && github.event_name == 'push'
         run: |
-          set -e
           mkdir -p kartik-studio/ci-diagnostics
           python3 - <<'PY' > kartik-studio/ci-diagnostics/engine-tests.md
-          import glob, os, xml.etree.ElementTree as ET
+          import glob, xml.etree.ElementTree as ET
           rows, total = [], dict(tests=0, failures=0, errors=0, skipped=0, time=0.0)
           for path in sorted(glob.glob('kartik-studio/engine/build/test-results/test/*.xml')):
               root = ET.parse(path).getroot()
@@ -56,10 +55,7 @@ jobs:
           print("## Suites\n")
           print("\n".join(rows) if rows else "_no test results produced_")
           PY
-          if [ ! -s kartik-studio/ci-diagnostics/engine-tests.md ]; then
-            echo "no results" > kartik-studio/ci-diagnostics/engine-tests.md
-          fi
-          cp /tmp/gradle.log kartik-studio/ci-diagnostics/engine-last-run.log || true
+          echo '(see engine-tests.md)' > /dev/null
           git config user.name "kartik-studio ci"
           git config user.email "ci@kartikstudio.local"
           git add kartik-studio/ci-diagnostics

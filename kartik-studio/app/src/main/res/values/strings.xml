@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KARTIK STUDIO</string>
+    <string name="status_idle">Import a video to start.</string>
+    <string name="status_ready">Ready to process.</string>
+    <string name="action_import">Import</string>
+    <string name="action_export">Export</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_open">Open result</string>
+    <string name="action_share">Share</string>
+    <string name="label_no_media">No media loaded.</string>
+    <string name="label_no_analysis">Analysis appears here once a video is imported.</string>
+    <string name="label_strength">Enhancement strength: 70%%</string>
+    <string name="section_video_filter">Video filter &amp; enhancement</string>
+    <string name="filter_none">Off</string>
+    <string name="filter_auto">Auto</string>
+    <string name="filter_vivid">Vivid</string>
+    <string name="filter_cinematic">Cinematic</string>
+    <string name="filter_bright">Bright</string>
+    <string name="filter_mono">Mono</string>
+    <string name="section_audio">Audio</string>
+    <string name="switch_audio_enhance">Audio enhancement (noise cut, loudness, clarity)</string>
+    <string name="switch_music_protection">Copyright-music protection</string>
+    <string name="music_none">Leave as is</string>
+    <string name="music_mute">Mute</string>
+    <string name="music_duck">Duck</string>
+    <string name="music_replace">Replace</string>
+    <string name="section_captions">Captions</string>
+    <string name="switch_captions">Burn captions into the video</string>
+    <string name="switch_speech">Generate captions on-device with speech recognition</string>
+    <string name="lang_hindi">हिन्दी</string>
+    <string name="lang_english">English</string>
+    <string name="lang_hinglish">Hinglish</string>
+    <string name="section_watermark">Watermark removal</string>
+    <string name="switch_watermark">Remove watermark</string>
+    <string name="watermark_none">None</string>
+    <string name="watermark_top_left">Top left</string>
+    <string name="watermark_top_right">Top right</string>
+    <string name="watermark_bottom_left">Bottom left</string>
+    <string name="watermark_bottom_right">Bottom right</string>
+    <string name="watermark_top_band">Top band</string>
+    <string name="watermark_bottom_band">Bottom band</string>
+    <string name="section_analysis">Analysis</string>
+</resources>

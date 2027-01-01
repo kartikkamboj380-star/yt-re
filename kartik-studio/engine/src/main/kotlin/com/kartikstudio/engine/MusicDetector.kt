@@ -183,37 +183,51 @@ object MusicDetector {
     }
 
     /**
-     * Turns mono PCM into [AudioDescriptor]s.
+     * Streaming descriptor collector.
      *
-     * @param pcm mono float samples in -1..1.
-     * @param sampleRate PCM sample rate.
-     * @param hopMs analysis hop; must match the value in the config used for [detect].
+     * Export paths cannot hold a whole audio track in memory, so descriptors are produced chunk by
+     * chunk as the decoder feeds PCM in. [collector] returns exactly the same descriptors as
+     * [describe] would for the concatenated signals.
      */
-    fun describe(pcm: FloatArray, sampleRate: Int, hopMs: Long): List<AudioDescriptor> {
-        val hopSamples = (sampleRate * hopMs / 1000.0).roundToInt().coerceAtLeast(64)
-        if (pcm.size < hopSamples) return emptyList()
+    class DescriptorCollector(private val sampleRate: Int, private val hopMs: Long) {
 
-        val window = FloatArray(FFT_SIZE) {
-            val i = it
-            (0.5 - 0.5 * kotlin.math.cos(2.0 * Math.PI * i / (FFT_SIZE - 1))).toFloat()
+        private val hopSamples = (sampleRate * hopMs / 1000.0).roundToInt().coerceAtLeast(64)
+        private val window = FloatArray(FFT_SIZE) {
+            (0.5 - 0.5 * kotlin.math.cos(2.0 * Math.PI * it / (FFT_SIZE - 1))).toFloat()
         }
-        val previousSpectrum = FloatArray(FFT_SIZE / 2)
-        val descriptors = ArrayList<AudioDescriptor>()
-        var position = 0
+        private val previousSpectrum = FloatArray(FFT_SIZE / 2)
+        private val carry = FloatArray(hopSamples)
+        private var carrySize = 0
+        private var consumedSamples = 0L
+        private val output = ArrayList<AudioDescriptor>()
 
-        while (position + hopSamples <= pcm.size) {
-            val hopLength = minOf(hopSamples, FFT_SIZE)
-            val hop = FloatArray(hopLength) { pcm[position + it] }
-            var sumSq = 0.0
-            for (value in hop) {
-                sumSq += value * value
+        fun accept(samples: FloatArray, offset: Int = 0, length: Int = samples.size - offset) {
+            var read = 0
+            while (read < length) {
+                val needed = hopSamples - carrySize
+                val take = minOf(needed, length - read)
+                System.arraycopy(samples, offset + read, carry, carrySize, take)
+                carrySize += take
+                read += take
+                if (carrySize == hopSamples) {
+                    emit()
+                    carrySize = 0
+                }
             }
-            val rms = kotlin.math.sqrt(sumSq / hopLength)
+        }
+
+        fun finish(): List<AudioDescriptor> = output
+
+        private fun emit() {
+            val hop = carry.copyOf(hopSamples)
+            var sumSq = 0.0
+            for (value in hop) sumSq += value * value
+            val rms = kotlin.math.sqrt(sumSq / hopSamples)
             val rmsDb = if (rms <= 1e-9) -120f else (20.0 * log10(rms)).toFloat()
             val harmony = Autocorrelation.harmonicity(hop, sampleRate)
 
             val buffer = FloatArray(FFT_SIZE)
-            for (i in 0 until hopLength) {
+            for (i in 0 until minOf(hopSamples, FFT_SIZE)) {
                 buffer[2 * i] = hop[i] * window[i]
             }
             val magnitudes = FloatArray(FFT_SIZE / 2)
@@ -224,23 +238,36 @@ object MusicDetector {
             }
 
             val flux = spectralFlux(magnitudes, previousSpectrum)
-            val peakCount = peakCount(magnitudes)
+            val peaks = peakCount(magnitudes)
             val centroid = centroid(magnitudes, sampleRate)
             System.arraycopy(magnitudes, 0, previousSpectrum, 0, FFT_SIZE / 2)
 
-            descriptors.add(
+            val timestampMs = consumedSamples * 1000L / sampleRate + hopMs / 2
+            consumedSamples += hopSamples
+            output.add(
                 AudioDescriptor(
-                    timestampMs = ((position + hopSamples / 2) * 1000L) / sampleRate,
+                    timestampMs = timestampMs,
                     rmsDb = rmsDb,
                     spectralFlux = flux,
                     harmonicRatio = harmony,
-                    peakCount = peakCount,
+                    peakCount = peaks,
                     centroid = centroid,
                 )
             )
-            position += hopSamples
         }
-        return descriptors
+    }
+
+    /**
+     * Turns a mono PCM buffer into [AudioDescriptor]s.
+     *
+     * @param pcm mono float samples in -1..1.
+     * @param sampleRate PCM sample rate.
+     * @param hopMs analysis hop; it must match the value in the config passed to [detect].
+     */
+    fun describe(pcm: FloatArray, sampleRate: Int, hopMs: Long): List<AudioDescriptor> {
+        val collector = DescriptorCollector(sampleRate, hopMs)
+        collector.accept(pcm)
+        return collector.finish()
     }
 
     private fun spectralFlux(current: FloatArray, previous: FloatArray): Float {

@@ -31,6 +31,21 @@ data class ExportPlan(
 ) {
     val enabledStages: List<StagePlan> get() = stages.filter { it.enabled }
 
+    /** Index of the stage that overall progress [overall] (0..1) falls into. */
+    fun stageIndexFor(overall: Float): Int {
+        val total = stages.filter { it.enabled }.sumOf { it.weight.toDouble() }.toFloat()
+        if (total <= 0f) return 0
+        var accumulated = 0f
+        var lastEnabled = 0
+        for ((index, stage) in stages.withIndex()) {
+            if (!stage.enabled) continue
+            lastEnabled = index
+            accumulated += stage.weight / total
+            if (overall <= accumulated) return index
+        }
+        return lastEnabled
+    }
+
     /** Fraction of total work done after the first [completed] stages. */
     fun progressAfter(completed: Int): Float {
         val total = stages.filter { it.enabled }.sumOf { it.weight.toDouble() }

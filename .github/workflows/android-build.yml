@@ -1,0 +1,98 @@
+name: Android build
+
+on:
+  push:
+    paths:
+      - 'kartik-studio/**'
+      - '!kartik-studio/ci-diagnostics/**'
+      - '.github/workflows/android-build.yml'
+  pull_request:
+    paths:
+      - 'kartik-studio/**'
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: test + assemble APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: |
+          set -e
+          mkdir -p "$HOME/android-sdk/cmdline-tools"
+          cd "$HOME/android-sdk/cmdline-tools"
+          curl -fsSL -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q tools.zip
+          mv cmdline-tools latest || true
+          cd "$HOME/android-sdk"
+          yes | latest/bin/sdkmanager --licenses > /dev/null || true
+          latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Run unit tests
+        working-directory: kartik-studio
+        env:
+          ANDROID_HOME: ${{ env.HOME }}/android-sdk
+        run: ./gradlew :app:testDebugUnitTest :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/android-build.log
+      - name: Build debug APK
+        working-directory: kartik-studio
+        env:
+          ANDROID_HOME: ${{ env.HOME }}/android-sdk
+        run: ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee -a /tmp/android-build.log
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: kartik-studio-debug-apk
+          path: kartik-studio/app/build/outputs/apk/debug/*.apk
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: android-test-reports
+          path: |
+            kartik-studio/app/build/reports/tests
+            kartik-studio/engine/build/reports/tests
+      - name: Record build results
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p kartik-studio/ci-diagnostics
+          python3 - <<'PY' > kartik-studio/ci-diagnostics/android-build.md
+          import glob, os, xml.etree.ElementTree as ET
+          rows, total = [], dict(tests=0, failures=0, errors=0, skipped=0)
+          for pattern in ('kartik-studio/app/build/test-results/testDebugUnitTest/*.xml',
+                          'kartik-studio/engine/build/test-results/test/*.xml'):
+              for path in sorted(glob.glob(pattern)):
+                  root = ET.parse(path).getroot()
+                  t = int(root.get('tests', 0)); f = int(root.get('failures', 0))
+                  e = int(root.get('errors', 0)); s = int(root.get('skipped', 0))
+                  total['tests'] += t; total['failures'] += f; total['errors'] += e
+                  total['skipped'] += s
+                  rows.append(f"- `{root.get('name')}`: {t} tests, {f} failures, {e} errors, {s} skipped")
+          apks = sorted(glob.glob('kartik-studio/app/build/outputs/apk/debug/*.apk'))
+          print("# KARTIK STUDIO android build results\n")
+          print(f"- tests: {total['tests']}")
+          print(f"- failures: {total['failures']}")
+          print(f"- errors: {total['errors']}")
+          print(f"- skipped: {total['skipped']}\n")
+          print("## APK\n")
+          if apks:
+              for apk in apks:
+                  print(f"- `{apk}` ({os.path.getsize(apk) / 1024:.0f} KiB)")
+          else:
+              print("- _no APK produced_")
+          print("\n## Suites\n")
+          print("\n".join(rows) if rows else "_no test results produced_")
+          PY
+          if [ -f /tmp/android-build.log ]; then
+            tail -c 200000 /tmp/android-build.log > kartik-studio/ci-diagnostics/android-build-last-run.log || true
+          fi
+          git config user.name "kartik-studio ci"
+          git config user.email "ci@kartikstudio.local"
+          git add kartik-studio/ci-diagnostics
+          git diff --cached --quiet || git commit -q -m "ci: record android build results"
+          git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
+          git push -q origin "HEAD:${GITHUB_REF_NAME}" || true
