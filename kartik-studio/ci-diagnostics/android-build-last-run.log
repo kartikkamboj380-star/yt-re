@@ -19,8 +19,8 @@ Please add the Kotlin plugin to the common parent project or the root project, t
 If the parent project does not need the plugin, add 'apply false' to the plugin line.
 See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl
 The Kotlin plugin was loaded in the following projects: ':app', ':engine'
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
@@ -29,27 +29,27 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:generateDebugResValues
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:checkDebugAarMetadata
-> Task :app:parseDebugLocalResources
 > Task :app:extractDeepLinksDebug
-> Task :app:dataBindingGenBaseClassesDebug
+> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
+> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:processDebugResources
 > Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
 > Task :engine:classes UP-TO-DATE
-> Task :app:processDebugManifestForPackage
-> Task :app:javaPreCompileDebug
 > Task :engine:jar
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :engine:compileTestKotlin
 > Task :engine:compileTestJava NO-SOURCE
 > Task :engine:testClasses UP-TO-DATE
-> Task :app:processDebugResources
 
 > Task :engine:test
 
@@ -73,13 +73,7 @@ AudioEnhancerTest > chain starts with a high pass and adds clarity stages PASSED
 
 AudioEnhancerTest > level helpers measure pcm correctly PASSED
 
-CaptionsTest > embedded captions are used when generated ones are missing FAILED
-    java.lang.AssertionError: expected:<EMBEDDED> but was:<GENERATED>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:120)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at com.kartikstudio.engine.CaptionsTest.embedded captions are used when generated ones are missing(CaptionsTest.kt:91)
+CaptionsTest > embedded captions are used when generated ones are missing PASSED
 
 CaptionsTest > hindi and hinglish come from the same recognition pass PASSED
 
@@ -158,20 +152,20 @@ MusicDetectorTest > report documents that it is a heuristic PASSED
 MusicDetectorTest > speech-like bursts are not flagged as music PASSED
 
 MusicDetectorTest > music playing behind speech is detected FAILED
-    java.lang.AssertionError: music under speech should still be flagged
+    java.lang.AssertionError: music under speech should still be flagged; descriptors=rms=-8.7 flux=2.000 harm=0.909 peaks=21 ton=0.000 | rms=-8.2 flux=0.567 harm=0.743 peaks=22 ton=0.000 | rms=-8.1 flux=0.549 harm=0.963 peaks=22 ton=0.000 | rms=-8.0 flux=0.669 harm=0.822 peaks=16 ton=0.000 report=[]
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:73)
+        at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:89)
 
 MusicDetectorTest > white noise is not flagged as music PASSED
 
 MusicDetectorTest > very short blips are filtered out PASSED
 
 MusicDetectorTest > a sustained chord is flagged as suspected music FAILED
-    java.lang.AssertionError: expected at least one suspected region
+    java.lang.AssertionError: expected at least one suspected region; descriptors=rms=-8.7 flux=2.000 harm=1.000 peaks=8 ton=0.000 | rms=-8.7 flux=0.670 harm=0.965 peaks=10 ton=0.000 | rms=-8.7 flux=0.670 harm=1.000 peaks=8 ton=0.000 | rms=-8.7 flux=0.670 harm=0.965 peaks=10 ton=0.000 report=[]
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.kartikstudio.engine.MusicDetectorTest.a sustained chord is flagged as suspected music(MusicDetectorTest.kt:23)
+        at com.kartikstudio.engine.MusicDetectorTest.a sustained chord is flagged as suspected music(MusicDetectorTest.kt:35)
 
 MusicProtectionTest > duck action attenuates instead of silencing PASSED
 
@@ -211,7 +205,7 @@ StreamingAndProgressTest > stage index follows the weighted plan PASSED
 
 StreamingAndProgressTest > streaming detection of a chord matches the batch result PASSED
 
-72 tests completed, 3 failed
+72 tests completed, 2 failed
 
 > Task :engine:test FAILED
 > Task :app:compileDebugKotlin
@@ -226,5 +220,5 @@ Execution failed for task ':engine:test'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 15s
+BUILD FAILED in 1m 42s
 22 actionable tasks: 21 executed, 1 from cache
