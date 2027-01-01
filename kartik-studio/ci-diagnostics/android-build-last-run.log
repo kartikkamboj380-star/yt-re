@@ -25,228 +25,79 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
 > Task :engine:processTestResources NO-SOURCE
-> Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResValues
+> Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeDebugResources
-
-> Task :engine:compileKotlin
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:37:30 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:22 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:36 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:48 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:61 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:33 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:45 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:57 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:22 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:9 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:9 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:14 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:22 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:22 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:27 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:27 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:36 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:36 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:41 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:41 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:50 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:50 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:55 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:55 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:63 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:63 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:68 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:68 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:9 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:9 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:14 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:23 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:23 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:28 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:28 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/MusicDetector.kt:71:94 Argument type mismatch: actual type is 'kotlin.Double', but 'kotlin.Float' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/MusicDetector.kt:127:32 Argument type mismatch: actual type is 'kotlin.Double', but 'kotlin.Float' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/MusicProtection.kt:92:30 Unresolved reference 'pow'.
-
-> Task :engine:compileKotlin FAILED
 > Task :app:parseDebugLocalResources
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':engine:compileKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 1m 24s
-7 actionable tasks: 7 executed
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-
-The Kotlin Gradle plugin was loaded multiple times in different subprojects, which is not supported and may break the build. 
-This might happen in subprojects that apply the Kotlin plugins with the Gradle 'plugins { ... }' DSL if they specify explicit versions, even if the versions are equal.
-Please add the Kotlin plugin to the common parent project or the root project, then remove the versions in the subprojects.
-If the parent project does not need the plugin, add 'apply false' to the plugin line.
-See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl
-The Kotlin plugin was loaded in the following projects: ':app', ':engine'
-> Task :app:preBuild UP-TO-DATE
-> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:preDebugBuild UP-TO-DATE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :engine:processResources NO-SOURCE
-> Task :app:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
-> Task :app:generateDebugResValues UP-TO-DATE
-> Task :app:generateDebugResources UP-TO-DATE
-> Task :app:mergeDebugResources UP-TO-DATE
-> Task :app:packageDebugResources UP-TO-DATE
-> Task :app:parseDebugLocalResources UP-TO-DATE
-> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugAarMetadata
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
+> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
-> Task :app:mergeDebugShaders
-> Task :app:compileDebugShaders NO-SOURCE
-> Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :app:desugarDebugFileDependencies
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:processDebugResources
-> Task :app:mergeDebugJniLibFolders
-> Task :app:checkDebugDuplicateClasses
-> Task :app:validateSigningDebug
-
 > Task :engine:compileKotlin
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:37:30 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:38:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:22 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:36 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:48 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:39:61 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:40:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:41:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:42:59 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:21 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:33 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:45 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:43:57 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:9 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:22 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:34 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:44:46 Argument type mismatch: actual type is 'kotlin.Pair<kotlin.Char, kotlin.String>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:9 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:9 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:14 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:22 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:22 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:27 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:27 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:36 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:36 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:41 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:41 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:50 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:50 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:55 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:55 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:63 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:63 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:68 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:45:68 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:9 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:9 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:14 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:23 Too many characters in a character literal.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:23 Argument type mismatch: actual type is 'kotlin.Pair<A, B>', but 'kotlin.Pair<K, V>' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:28 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/DevanagariRomanizer.kt:46:28 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-fun <A, B> A.to(that: B): Pair<A, B>
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/MusicDetector.kt:71:94 Argument type mismatch: actual type is 'kotlin.Double', but 'kotlin.Float' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/MusicDetector.kt:127:32 Argument type mismatch: actual type is 'kotlin.Double', but 'kotlin.Float' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/main/kotlin/com/kartikstudio/engine/MusicProtection.kt:92:30 Unresolved reference 'pow'.
+> Task :engine:compileJava NO-SOURCE
+> Task :engine:classes UP-TO-DATE
+> Task :engine:jar
 
-> Task :engine:compileKotlin FAILED
-> Task :app:mergeExtDexDebug
+> Task :engine:compileTestKotlin FAILED
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:50 Argument already passed for this parameter.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:50 Argument already passed for this parameter.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:80:27 Unresolved reference 'pow'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:9 None of the following candidates is applicable:
+static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
+static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
+static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
+static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:9 None of the following candidates is applicable:
+static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
+static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
+static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
+static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:9 None of the following candidates is applicable:
+static fun assertEquals(p0: String!, p1: Any!, p2: Any!): Unit
+static fun assertEquals(p0: String!, p1: Long, p2: Long): Unit
+static fun assertEquals(p0: String!, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Double, p1: Double, p2: Double): Unit
+static fun assertEquals(p0: Float, p1: Float, p2: Float): Unit
+static fun assertEquals(p0: String!, p1: (Array<Any!>..Array<out Any!>?), p2: (Array<Any!>..Array<out Any!>?)): Unit
 
-FAILURE: Build failed with an exception.
+> Task :app:compileDebugKotlin
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:219:47 No parameter with name 'speechRequested' found.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:219:47 No value passed for parameter 'runSpeech'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:264:37 Unresolved reference 'indeterminate'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/MainActivity.kt:273:37 Unresolved reference 'indeterminate'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/StudioController.kt:344:14 Returns are prohibited for functions with an expression body. Use block body '{...}'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/StudioController.kt:359:53 Unresolved reference 'ERROR_CODE_IO_OUT_OF_STORAGE_SPACE'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/ExportEngine.kt:151:17 'onFallbackApplied' overrides nothing.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/ExportEngine.kt:171:47 Unresolved reference 'PROGRESS_STATE_ERROR'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/ExportEngine.kt:172:42 Unresolved reference 'PROGRESS_STATE_ERROR'.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/VideoEffects.kt:123:37 Argument type mismatch: actual type is 'com.google.common.collect.ImmutableList<androidx.media3.effect.BitmapOverlay!>!', but 'com.google.common.collect.ImmutableList<androidx.media3.effect.TextureOverlay>' was expected.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/app/src/main/java/com/kartikstudio/app/pipeline/WatermarkOverlay.kt:65:37 Argument type mismatch: actual type is 'com.google.common.collect.ImmutableList<androidx.media3.effect.BitmapOverlay!>!', but 'com.google.common.collect.ImmutableList<androidx.media3.effect.TextureOverlay>' was expected.
 
+> Task :app:compileDebugKotlin FAILED
+w: Detected multiple Kotlin daemon sessions at 
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
 * What went wrong:
-Execution failed for task ':engine:compileKotlin'.
+Execution failed for task ':engine:compileTestKotlin'.
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
    > Compilation error. See log for more details
 
@@ -255,6 +106,21 @@ Execution failed for task ':engine:compileKotlin'.
 > Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
+==============================================================================
 
-BUILD FAILED in 54s
-25 actionable tasks: 19 executed, 6 up-to-date
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+BUILD FAILED in 1m 5s
+21 actionable tasks: 20 executed, 1 from cache
