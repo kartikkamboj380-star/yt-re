@@ -34,8 +34,6 @@ jobs:
           ls "$ANDROID_HOME/build-tools" || true
       - name: Run unit tests
         working-directory: kartik-studio
-        env:
-          KARTIK_DEBUG_MUSIC: '1'
         run: |
           set -o pipefail
           ./gradlew :app:testDebugUnitTest :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/android-build.log

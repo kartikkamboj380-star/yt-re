@@ -280,6 +280,8 @@ object MusicDetector {
             for (i in 0 until FFT_SIZE) {
                 buffer[2 * i] = analysis[i] * window[i]
             }
+            // Transform in place: without this the "magnitudes" below are just time-domain samples.
+            Fft.forward(buffer)
             val magnitudes = FloatArray(FFT_SIZE / 2)
             for (k in 1 until FFT_SIZE / 2) {
                 val re = buffer[2 * k]
@@ -291,17 +293,6 @@ object MusicDetector {
             val peaks = peakCount(magnitudes)
             val centroid = centroid(magnitudes, sampleRate)
             val tonal = tonality(magnitudes)
-            // DIAGNOSTIC (temporary): expose the raw numbers behind the tonality gate.
-            if (System.getenv("KARTIK_DEBUG_MUSIC") != null) {
-                println(
-                    "DEBUG t=" + ((consumedSamples * 1000L) / sampleRate) +
-                        " analysisSize=" + analysisSize +
-                        " tonality=" + tonal +
-                        " peaks=" + peaks +
-                        " harmony=" + harmony +
-                        " maxMag=" + magnitudes.maxOrNull()
-                )
-            }
             System.arraycopy(magnitudes, 0, previousSpectrum, 0, FFT_SIZE / 2)
 
             val timestampMs = consumedSamples * 1000L / sampleRate + hopSamples * 500L / sampleRate
