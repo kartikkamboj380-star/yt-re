@@ -338,6 +338,20 @@ def capabilities() -> dict[str, bool]:
         "silencedetect",
         "select",
         "subtitles",
+        # copyright.py: muting, replacing the music bed, and the look presets
+        "volume",
+        "amix",
+        "atrim",
+        "asetpts",
+        "afade",
+        "anull",
+        "eq",
+        "unsharp",
+        "colorbalance",
+        # watermark_remove.py: the region-scoped overlay removal
+        "delogo",
+        "removelogo",
+        "boxblur",
     )
     caps = {f"filter:{name}": has_filter(name) for name in wanted}
     caps["encoder:libx264"] = has_encoder("libx264")

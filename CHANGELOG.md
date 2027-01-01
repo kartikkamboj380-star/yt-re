@@ -44,18 +44,34 @@ media workflow toolkit. YT-RE keeps working exactly as before.
   the user supplies locally: Chromaprint sub-fingerprint alignment plus dHash visual matching,
   with match type, timestamp range, score, source, metadata and an uncertainty paragraph per
   finding, and a remediation list containing only lawful options.
+* **`kartik/copyright.py`** (feature C2) — rights-aware analysis and music handling: per-stream
+  loudness and peak measurement, a music/visual match report that keeps the two questions
+  apart, **mute** of a matched segment that keeps the dialogue, **replace** with a licensed bed
+  mixed under the voice, mild **look** presets, a still-strip **preview**, a preservation check
+  (resolution, duration, audio) and a `*.copyright.json` sidecar. Every report carries the same
+  disclaimer: none of this makes footage lawful.
+* **`kartik/watermark_remove.py`** (feature A2) — detection and removal of an overlay mark on
+  media the operator owns: a mark painted over the picture damps how much those pixels move,
+  which is what the detector measures, and the ratio of damped to moving pixels says whether
+  the mark is opaque or semi-transparent. Removal is region-scoped (`delogo`, `removelogo` or a
+  localised blur), always to a new file, with resolution/fps/duration/audio verification, a
+  sidecar and an honest good/fair/poor quality verdict.
+* **`kartik/fonts.py`** — a direct sfnt parser: the `cmap` table (formats 4/6/12) says what a
+  font can really draw and the `name` table says what it is called, so caption burn-in can pick
+  a font that covers the text and point libass at it by family name.
 * **`kartik/save.py`** (feature B) — verified local copy to a destination folder; refuses URLs;
   prints the offline-playback policy note.
 * **`kartik/handoff.py`** (feature G) — the export pipeline, `KARTIK-MANIFEST.json`
   (`kartik.manifest/1`), the explicit publish-confirmation gate, and manual hand-off
   instructions (reveal-in-folder, `adb push`, Android `ACTION_SEND` sample code).
-* **`kartik/cli.py`** — thirteen sub-commands: `info`, `presets`, `inspect`, `quality`,
-  `watermark`, `enhance`, `captions`, `rights`, `save`, `export`, `confirm`, `manifest`,
-  `handoff`. Every command supports `--json`; every mutating command requires
-  `--i-own-or-am-authorized`.
-* **`tests/`** — 250 tests over the real ffmpeg (`tests/conftest.py` builds synthetic media
-  fixtures with `lavfi`), covering policy, workspace, probe, quality, watermark, audio,
-  captions, ASR, rights, save/export/handoff, and the CLI end to end.
+* **`kartik/cli.py`** — fifteen sub-commands: `info`, `presets`, `inspect`, `quality`,
+  `watermark`, `unmark`, `enhance`, `captions`, `rights`, `copyright`, `save`, `export`,
+  `confirm`, `manifest`, `handoff`. Every command supports `--json`; every mutating command
+  requires `--i-own-or-am-authorized`.
+* **`tests/`** — 359 tests over the real ffmpeg (`tests/conftest.py` builds synthetic media
+  fixtures with `lavfi`), covering policy, workspace, probe, quality, watermark, watermark
+  removal, fonts, audio, captions, ASR, rights, copyright, save/export/handoff, and the CLI end
+  to end.
 
 ### Added — documentation
 
@@ -77,6 +93,15 @@ media workflow toolkit. YT-RE keeps working exactly as before.
 * `.gitignore` — added `/.venv/`, `/kartik-studio/.venv/`, `__pycache__/`, `*.py[cod]`,
   `.pytest_cache/`, `/kartik-studio/.kartik-work/`. The virtualenv and the bundled ffmpeg
   binary are **not** committed.
+* **`kartik/policy.py`** — `delogo`/`removelogo` moved to the authorised-only filter list, so a
+  raw user filter graph still cannot inject them; `authorise_watermark_removal()` requires an
+  ownership attestation and still refuses evasion-framed purposes, and third-party mark
+  references ("their watermark", "the creator's logo") are refused while the operator's own
+  mark is allowed.
+* **`kartik/captions.py`** — burn-in now picks a font that covers the caption text, sets its
+  family in the ASS style, and refuses to export when a glyph would be missing.
+* **`requirements.txt`** — added `fontpkg-noto-sans-devanagari` (SIL OFL 1.1) so Hindi
+  burn-in has a font that really covers Devanagari.
 
 ### Not changed
 

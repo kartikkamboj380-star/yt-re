@@ -20,7 +20,18 @@ mkdir -p "$WORK/lib" "$WORK/out" "$WORK/export"
 run() {  # run <label> <args...>
   local label="$1"; shift
   printf '\n\033[1m=== %s ===\033[0m\n$ %s\n' "$label" "$*"
-  "$@" 2>&1 | grep -vE '^\s*[a-z ]+: *[0-9]+% *$' || true
+  # The output is captured rather than piped, so a failing command is not
+  # masked by the progress-line filter.
+  local output status
+  set +e
+  output="$("$@" 2>&1)"
+  status=$?
+  set -e
+  printf '%s\n' "$output" | grep -vE '^\s*[a-z ]+: *[0-9]+% *$' || true
+  if [ "$status" -ne 0 ]; then
+    printf '\033[1;31mFAIL: %s exited %d\033[0m\n' "$label" "$status" >&2
+    exit "$status"
+  fi
 }
 
 echo "ffmpeg : $FF"
@@ -39,6 +50,11 @@ echo "python : $("$PY" --version)"
 cat > "$WORK/lib/my-track.m4a.rights.json" <<'JSON'
 { "owner": "Kartik (self)", "licence": "own recording", "acquired": "2026-11-02" }
 JSON
+
+# A licensed replacement bed, long enough for the source clip.
+"$FF" -hide_banner -loglevel error -y \
+  -f lavfi -i "sine=frequency=196:sample_rate=48000:duration=20" \
+  -c:a aac -ac 1 "$WORK/licensed-bed.m4a"
 
 cat > "$WORK/hi.srt" <<'SRT'
 1
@@ -70,6 +86,19 @@ run "captions review"   "${K[@]}" captions review "$WORK/hi.srt"
 run "captions burn"     "${K[@]}" captions burn "$WORK/source.mp4" --input "$WORK/hi.srt" --out-dir "$WORK/out" --i-own-or-am-authorized
 run "rights index"      "${K[@]}" rights index --library "$WORK/lib"
 run "rights review"     "${K[@]}" rights review --file "$WORK/source.mp4" --library "$WORK/lib" --out-dir "$WORK/out" --max-seconds 30
+run "copyright looks"   "${K[@]}" copyright looks
+run "copyright analyse" "${K[@]}" copyright analyse "$WORK/source.mp4" --library "$WORK/lib"
+run "copyright mute"    "${K[@]}" copyright mute "$WORK/source.mp4" --segment 1:3 \
+                            --out-dir "$WORK/out" --i-own-or-am-authorized
+run "copyright replace" "${K[@]}" copyright replace "$WORK/source.mp4" --with-music "$WORK/licensed-bed.m4a" \
+                            --out-dir "$WORK/out" --i-own-or-am-authorized
+run "copyright look"    "${K[@]}" copyright look "$WORK/source.mp4" --preset natural \
+                            --out-dir "$WORK/out" --i-own-or-am-authorized
+run "copyright preview" "${K[@]}" copyright preview "$WORK/source.mp4" --out "$WORK/out/strip.png"
+run "unmark detect"     "${K[@]}" unmark detect "$WORK/source.mp4"
+run "unmark preview"    "${K[@]}" unmark preview "$WORK/source.mp4" --out "$WORK/out/unmark.png" --region 10,10,40,20
+run "unmark remove"     "${K[@]}" unmark remove "$WORK/source.mp4" --region 10,10,40,20 \
+                            --out-dir "$WORK/out" --i-own-or-am-authorized
 run "save"              "${K[@]}" save "$WORK/source.mp4" "$WORK/device"
 run "export"            "${K[@]}" export "$WORK/source.mp4" --out-dir "$WORK/export" \
                             --watermark --audio --captions "$WORK/hi.srt" --library "$WORK/lib" --i-own-or-am-authorized

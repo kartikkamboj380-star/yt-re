@@ -20,15 +20,18 @@ kartik-studio/
 │   ├── workspace.py   hashing, safe names, unique outputs, free-space guard, temp workspaces
 │   ├── probe.py       media probing + pure-Python MP4/Matroska integrity walk
 │   ├── quality.py     feature F
-│   ├── watermark.py   feature A
+│   ├── watermark.py   feature A (add your own badge)
+│   ├── watermark_remove.py  feature A2 (detect/clean an overlay mark you own)
+│   ├── fonts.py       sfnt cmap/name parsing -> real glyph coverage per script
 │   ├── audio.py       feature D
 │   ├── captions.py    feature E
 │   ├── asr.py         feature E (speech-to-text adapters)
 │   ├── rights.py      feature C
+│   ├── copyright.py   feature C2 (measure, mute/replace music, look presets, preview)
 │   ├── save.py        feature B
 │   ├── handoff.py     feature G
 │   └── cli.py         argparse front end
-├── tests/             250 tests
+├── tests/             359 tests
 ├── scripts/smoke.sh   end-to-end run of every sub-command
 ├── pytest.ini
 └── requirements.txt
@@ -43,6 +46,8 @@ kartik-studio/
 4. **Say what you did not check.** Every report carries its own limitations.
 5. **Refuse rather than fake.** No ASR model → an actionable error. No rights references → an
    `inconclusive` result, never "clear".
+6. **Never overstate the legal position.** Muting a track, replacing music, removing a mark or
+   applying a look does not make footage lawful, and no report implies that it does.
 
 ## Running
 
@@ -54,7 +59,7 @@ kartik-studio/
 ## Testing
 
 ```bash
-../.venv/bin/python -m pytest          # 250 tests, all against the real ffmpeg
+../.venv/bin/python -m pytest          # 359 tests, all against the real ffmpeg
 ./scripts/smoke.sh                      # end-to-end, exit 0 on success
 ```
 
@@ -71,6 +76,56 @@ KARTIK_TEST_STUB=1 ../.venv/bin/python -m kartik captions transcribe clip.mp4 --
 
 The stub is off by default and its output is always labelled
 `provenance: "synthetic-test-stub"`. It is a test fixture, **not** a recogniser.
+
+## The three newer workflows
+
+### `kartik copyright` — measure, then act on the measurement
+
+```bash
+# 1. Measure the file. Nothing is written.
+kartik copyright analyse clip.mp4 --library ./my-reference-library
+
+# 2a. Mute the stretch that matched, keeping the dialogue.
+kartik copyright mute clip.mp4 --segment 12:19 --out-dir ./out --i-own-or-am-authorized
+
+# 2b. Or swap the bed for music you hold the rights to.
+kartik copyright replace clip.mp4 --with-music licensed-bed.m4a --out-dir ./out \
+    --i-own-or-am-authorized
+
+# 3. A mild, consistent look, and a still strip to judge it by.
+kartik copyright look clip.mp4 --preset natural --out-dir ./out --i-own-or-am-authorized
+kartik copyright preview clip.mp4 --out /tmp/strip.png
+kartik copyright looks
+```
+
+The rules the module keeps:
+
+* analysis writes nothing and never says "cleared" — a run with no library says *"no comparison
+  was made, this is not a clearance"*;
+* a **music** match and a **visual** match are reported separately, because replacing the music
+  does nothing about a visual match;
+* the replacement must be at least as long as the clip, otherwise the export is refused;
+* every output gets a `*.copyright.json` sidecar carrying the same disclaimer;
+* all three mutating commands need `--i-own-or-am-authorized`.
+
+### `kartik unmark` — clean an overlay mark off media you own
+
+```bash
+kartik unmark detect clip.mp4              # find the mark by how little it moves
+kartik unmark preview clip.mp4 --out /tmp/u.png
+kartik unmark remove clip.mp4 --region 500,317,113,19 --out-dir ./out \
+    --i-own-or-am-authorized
+```
+
+Only **explicitly named regions** are removed — there is no "remove every credit in the video"
+mode — and the tool grades its own result (good/fair/poor) and says when the fill will be soft.
+
+### Devanagari-safe captions
+
+`kartik/fonts.py` reads the font's own `cmap` and `name` tables, so the burn-in knows what a
+font can actually draw. `fontpkg-noto-sans-devanagari` (in `requirements.txt`) supplies a font
+that covers Devanagari *and* Latin; without it the burn-in refuses to export instead of
+rendering boxes.
 
 ## Exit codes
 

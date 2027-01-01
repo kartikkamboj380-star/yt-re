@@ -17,6 +17,7 @@ from . import __project__, __unofficial_notice__, __version__
 from . import asr as asr_mod
 from . import audio as au
 from . import captions as cp
+from . import copyright as cr
 from . import ffmpeg as ff
 from . import handoff as ho
 from . import policy
@@ -25,6 +26,7 @@ from . import quality as qu
 from . import rights as ri
 from . import save as sv
 from . import watermark as wm
+from . import watermark_remove as wrm
 from .errors import KartikError, describe
 from .workspace import fmt_bytes, free_bytes
 
@@ -104,6 +106,8 @@ def cmd_info(args) -> int:
         "  - watermark/audio editing requires an ownership attestation",
         "  - no DRM bypass, no stream extraction, no detection evasion",
         "  - rights review is advisory only and uses only locally supplied references",
+        "  - overlay marks are only removed from explicitly named regions of media you own",
+        "  - muting or replacing music does not make footage lawful, and no report says it does",
         "  - no uploads, no telemetry, no credentials, no network calls",
     ]
     args._lines = lines
@@ -346,6 +350,277 @@ def cmd_rights(args) -> int:
     return 0
 
 
+def cmd_unmark(args) -> int:
+    """Detect and remove an overlay mark from media the operator owns."""
+    action = args.action
+    regions = _parse_regions(args.region)
+
+    if action == "detect":
+        found = wrm.detect(
+            args.file,
+            samples=args.samples,
+            segments=args.segments,
+            on_progress=None if args.json else _progress_step("detect"),
+        )
+        payload = {
+            "source": str(args.file),
+            "candidates": [c.as_dict() for c in found],
+            "found": len(found),
+            "note": (
+                "An empty list means 'nothing was found', never 'the video is clean'. "
+                "Only remove a mark you are entitled to remove."
+            ),
+        }
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True, default=str))
+            return 0
+        if not found:
+            print("no overlay mark was detected")
+            print(f"note     : {payload['note']}")
+            return 0
+        for c in found:
+            r = c.region
+            print(f"  {r.x},{r.y},{r.width},{r.height}  {c.kind:18s} "
+                  f"confidence {c.confidence:.2f}  quality {c.quality}")
+            for n in c.notes:
+                print(f"      note: {n}")
+        print(f"\n{payload['note']}")
+        return 0
+
+    if action == "preview":
+        out = Path(args.out or (Path(args.file).stem + ".kartik.unmark-preview.png"))
+        res = wrm.preview(
+            args.file,
+            out,
+            regions=regions,
+            method=args.method,
+            at=args.at,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2, sort_keys=True, default=str))
+            return 0
+        print(f"preview : {res['preview']}")
+        for c in res["plan"]["candidates"]:
+            r = c["region"]
+            print(f"region  : {r['x']},{r['y']},{r['width']},{r['height']}  "
+                  f"method {res['plan']['method']}  quality {c['quality']}")
+        print(f"layout  : {res['layout']}")
+        print(f"note    : {res['note']}")
+        return 0
+
+    # action == "remove"
+    res = wrm.remove(
+        args.file,
+        out_dir=args.out_dir,
+        regions=regions,
+        method=args.method,
+        attested=args.attested,
+        crf=args.crf,
+        preset=args.preset,
+        on_progress=None if args.json else _progress("unmark"),
+    )
+    if args.json:
+        print(json.dumps(res, indent=2, sort_keys=True, default=str))
+        return 0
+    sys.stderr.write("\n")
+    print(f"output   : {res['output']}")
+    print(f"original : {res['source']} unchanged (sha256 {res['source_sha256'][:12]}…)")
+    for c in res["candidates"]:
+        r = c["region"]
+        print(f"region   : {r['x']},{r['y']},{r['width']},{r['height']}  "
+              f"method {res['method']}  quality {c['quality']}")
+    v = res.get("verification", {})
+    if v:
+        print(f"check    : {json.dumps(v, sort_keys=True, default=str)}")
+    for w in res.get("warnings", []):
+        print(f"warning  : {w}")
+    print(f"note     : {res['honesty']}")
+    print(f"\n{policy.DISCLAIMER_UNOFFICIAL}")
+    return 0
+
+
+def _parse_regions(raw_regions) -> list:
+    """Read ``--region x,y,width,height`` (optionally ``x,y,w,h@start-end``)."""
+    regions = []
+    for raw in raw_regions or []:
+        text = str(raw)
+        window = None
+        if "@" in text:
+            text, _, window = text.partition("@")
+        try:
+            reg = wrm.parse_region(text)
+        except Exception as exc:  # noqa: BLE001 - the message is for the operator
+            raise KartikError(f"could not read the region {raw!r}: {exc}") from exc
+        if window:
+            try:
+                lo, _, hi = window.partition("-")
+                reg.start = float(lo)
+                reg.end = float(hi)
+            except ValueError as exc:
+                raise KartikError(f"could not read the time window in {raw!r}: {exc}") from exc
+        regions.append(reg)
+    return regions
+
+
+def cmd_copyright(args) -> int:
+    action = args.action
+
+    if action == "looks":
+        print(json.dumps({"looks": cr.describe_looks()}, indent=2, sort_keys=True))
+        return 0
+
+    if not getattr(args, "file", None):
+        raise KartikError(f"the '{action}' action needs a media file")
+
+    if action == "analyse":
+        review = cr.analyse(
+            args.file,
+            library=args.library,
+            dialogue_stream=args.dialogue_stream,
+            music_stream=args.music_stream,
+        )
+        payload = review.as_dict()
+        if args.out_json:
+            Path(args.out_json).write_text(
+                json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+            )
+        if args.json:
+            print(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True, default=str))
+            return 0
+        print(f"source   : {review.source} ({review.duration:.2f}s)")
+        if review.audio_streams:
+            print("audio    :")
+            for s in review.audio_streams:
+                print(
+                    f"  #{s.index} {s.codec} {s.channels}ch "
+                    f"loudness {s.loudness} LUFS peak {s.peak} dBFS role {s.role}"
+                )
+        else:
+            print("audio    : no audio streams")
+        print(f"dialogue : {'found' if review.dialogue_present else 'NOT identified'}")
+        print(f"music matches   : {len(review.music_matches)}")
+        for m in review.music_matches:
+            print(f"  {m.start:.2f}-{m.end:.2f}s  score {m.score:.3f}  {m.reference}")
+        print(f"visual matches  : {len(review.visual_matches)}")
+        for m in review.visual_matches:
+            print(f"  {m.start:.2f}-{m.end:.2f}s  score {m.score:.3f}  {m.reference}")
+        for n in review.notes:
+            print(f"note     : {n}")
+        for w in review.warnings:
+            print(f"warning  : {w}")
+        print(f"\n{cr.LEGAL_DISCLAIMER}")
+        if review.has_visual_flags:
+            print(f"\n{cr.VISUAL_DISCLAIMER}")
+        return 0
+
+    if action == "mute":
+        spans = _parse_segments(args)
+        report = cr.mute_segments(
+            args.file,
+            spans,
+            out_dir=args.out_dir,
+            audio_stream=args.audio_stream,
+            dialogue_stream=args.dialogue_stream,
+            attested=args.attested,
+            on_progress=None if args.json else _progress("mute"),
+        )
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True, default=str))
+            return 0
+        sys.stderr.write("\n")
+        print(f"output  : {report['output']}")
+        print(f"muted   : {report['muted_segments']} ({report['muted_seconds']}s)")
+        print(f"original: unchanged")
+        v = report["verification"]
+        print(f"check   : resolution {v['preserved']['resolution_detail']} | "
+              f"duration {v['preserved']['duration_detail']} | audio {v['preserved']['audio_detail']}")
+        print(f"\n{cr.LEGAL_DISCLAIMER}")
+        return 0
+
+    if action == "replace":
+        report = cr.replace_music(
+            args.file,
+            args.with_music,
+            out_dir=args.out_dir,
+            segments=_parse_segments(args) or None,
+            music_stream=args.audio_stream,
+            dialogue_stream=args.dialogue_stream,
+            mix_db=args.mix_db,
+            attested=args.attested,
+            on_progress=None if args.json else _progress("replace"),
+        )
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True, default=str))
+            return 0
+        sys.stderr.write("\n")
+        print(f"output  : {report['output']}")
+        print(f"music   : {report['replacement']} (mixed at {report['music_mix_db']} dB)")
+        v = report["verification"]
+        print(f"check   : resolution {v['preserved']['resolution_detail']} | "
+              f"duration {v['preserved']['duration_detail']} | audio {v['preserved']['audio_detail']}")
+        print(f"\n{cr.LEGAL_DISCLAIMER}")
+        return 0
+
+    if action == "look":
+        report = cr.apply_look(
+            args.file,
+            out_dir=args.out_dir,
+            preset=args.preset,
+            crf=args.crf,
+            attested=args.attested,
+            on_progress=None if args.json else _progress("look"),
+        )
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True, default=str))
+            return 0
+        sys.stderr.write("\n")
+        print(f"output  : {report['output']}")
+        print(f"preset  : {report['preset']}  ({report['filter']})")
+        v = report["verification"]
+        print(f"check   : resolution {v['preserved']['resolution_detail']} | "
+              f"duration {v['preserved']['duration_detail']} | audio {v['preserved']['audio_detail']}")
+        print(f"note    : {report['note']}")
+        return 0
+
+    if action == "preview":
+        out_path = args.out or (Path(args.file).stem + ".kartik.strip.png")
+        report = cr.preview(
+            args.file,
+            out_path,
+            segments=args.segments,
+            replacement=args.with_music,
+        )
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True, default=str))
+            return 0
+        print(f"preview : {report['preview']} ({report['frames']} frames at {report['times']})")
+        print(f"note    : {report['note']}")
+        return 0
+
+    return 2
+
+
+def _parse_segments(args) -> list[tuple[float, float]]:
+    """Read the time ranges from ``--segment start:end`` and ``--start/--end``."""
+    spans: list[tuple[float, float]] = []
+    for raw in getattr(args, "segment", None) or []:
+        text = str(raw).replace("-", ":") if ":" not in str(raw) else str(raw)
+        if ":" not in text:
+            raise KartikError(f"could not read the time range {raw!r}; use start:end, e.g. 12.5:18")
+        start_s, _, end_s = text.partition(":")
+        try:
+            spans.append((float(start_s), float(end_s)))
+        except ValueError as exc:
+            raise KartikError(f"could not read the time range {raw!r}: {exc}") from exc
+    start = getattr(args, "start", None)
+    end = getattr(args, "end", None)
+    if start is not None or end is not None:
+        if start is None or end is None:
+            raise KartikError("--start and --end must be given together")
+        spans.append((float(start), float(end)))
+    return spans
+
+
 def cmd_save(args) -> int:
     res = sv.save(
         args.source,
@@ -442,6 +717,7 @@ def cmd_presets(args) -> int:
         "default_text": wm.DEFAULT_TEXT,
         "audio_eq": au.describe_presets(),
         "caption_budget": cp.CHARS_PER_SECOND,
+        "looks": cr.describe_looks(),
         "loudness_target": qu.LOUDNESS_TARGET_LKFS,
     }, indent=2, sort_keys=True))
     return 0
@@ -551,6 +827,46 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-visual", action="store_true")
     sp.add_argument("--out-dir", default=None)
     sp.set_defaults(func=cmd_rights)
+
+    sp = sub.add_parser("unmark", help="detect/remove an overlay mark from media you own")
+    sp.add_argument("action", choices=["detect", "remove", "preview"])
+    sp.add_argument("file", help="the local media file to work on")
+    sp.add_argument("--region", action="append", default=[], metavar="X,Y,W,H",
+                    help="the area to work on; may be repeated. "
+                         "Add @START-END to limit it to a time window")
+    sp.add_argument("--method", default="delogo", choices=sorted(wrm.METHODS))
+    sp.add_argument("--samples", type=int, default=24, help="frames to sample per detection")
+    sp.add_argument("--segments", type=int, default=4, help="how many segments to split the clip into")
+    sp.add_argument("--at", type=float, default=None, help="timestamp for --preview")
+    sp.add_argument("--out", default=None, help="where to write the preview PNG")
+    sp.add_argument("--out-dir", default=None)
+    sp.add_argument("--crf", type=int, default=20)
+    sp.add_argument("--preset", default="medium")
+    sp.add_argument("--i-own-or-am-authorized", **ATTEST)
+    sp.set_defaults(func=cmd_unmark)
+
+    sp = sub.add_parser("copyright", help="advisory copyright review, music mute/replace, look presets")
+    sp.add_argument("action", choices=["analyse", "mute", "replace", "look", "preview", "looks"])
+    sp.add_argument("file", nargs="?", help="the local media file to work on")
+    sp.add_argument("--library", default=None, help="directory of lawfully held reference files")
+    sp.add_argument("--out-json", default=None, help="write the analysis report to this path")
+    sp.add_argument("--segment", action="append", default=[], metavar="START:END",
+                    help="a time range to mute or replace; may be repeated")
+    sp.add_argument("--start", type=float, default=None, help="start of a time range (with --end)")
+    sp.add_argument("--end", type=float, default=None, help="end of a time range (with --start)")
+    sp.add_argument("--with-music", default=None, help="the licensed replacement music file")
+    sp.add_argument("--music-stream", type=int, default=None, help="index of the music stream")
+    sp.add_argument("--dialogue-stream", type=int, default=None, help="index of the dialogue stream")
+    sp.add_argument("--audio-stream", type=int, default=None, help="index of the audio stream to work on")
+    sp.add_argument("--preset", default="natural", choices=sorted(cr.LOOK_PRESETS))
+    sp.add_argument("--crf", type=int, default=20)
+    sp.add_argument("--mix-db", type=float, default=cr.DIALOGUE_PRESERVE_DB,
+                    help="how far under the voice the replacement music sits")
+    sp.add_argument("--out-dir", default=None)
+    sp.add_argument("--out", default=None, help="where to write the preview strip")
+    sp.add_argument("--segments", type=int, default=4, help="how many stills the preview strip holds")
+    sp.add_argument("--i-own-or-am-authorized", **ATTEST)
+    sp.set_defaults(func=cmd_copyright)
 
     sp = sub.add_parser("save", help="save a local file to a destination (never a URL)")
     sp.add_argument("source")

@@ -12,5 +12,11 @@ numpy>=2.0
 scipy>=1.13
 pillow>=10.0
 
+# Devanagari (Hindi, Marathi, Nepali, ...) caption rendering.
+# Without a font that actually covers Devanagari, Hindi captions come out as
+# empty boxes ("tofu").  This package ships Noto Sans Devanagari, which covers
+# Devanagari *and* Latin, under the SIL Open Font License 1.1.
+fontpkg-noto-sans-devanagari>=2.007
+
 # Test-only
 pytest>=8.0
