@@ -1,10 +1,81 @@
 {
   "totals": {
-    "tests": 0,
-    "failures": 0,
+    "tests": 72,
+    "failures": 19,
     "errors": 0,
     "skipped": 0,
-    "duration": 0.0
+    "duration": 0.687
   },
-  "suites": []
+  "suites": [
+    {
+      "suite": "com.kartikstudio.engine.AudioEnhancerTest",
+      "tests": 10,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.CaptionsTest",
+      "tests": 10,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.FilterPlannerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.FrameAnalyzerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.MaskInpainterTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.MaskRasterizerTest",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.MusicDetectorTest",
+      "tests": 9,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.MusicProtectionTest",
+      "tests": 9,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.ProcessingPipelineTest",
+      "tests": 7,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.kartikstudio.engine.StreamingAndProgressTest",
+      "tests": 3,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
 }
