@@ -29,27 +29,27 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:generateDebugResValues
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:parseDebugLocalResources
-> Task :app:checkDebugAarMetadata
+> Task :app:mergeDebugResources
 > Task :app:mapDebugSourceSetPaths
 > Task :app:createDebugCompatibleScreenManifests
+> Task :app:checkDebugAarMetadata
+> Task :app:parseDebugLocalResources
 > Task :app:extractDeepLinksDebug
-> Task :app:processDebugMainManifest
-> Task :app:mergeDebugResources
-> Task :app:processDebugManifest
 > Task :app:dataBindingGenBaseClassesDebug
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebug
-> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
-> Task :app:processDebugManifestForPackage
-> Task :app:processDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
 > Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
 > Task :engine:classes UP-TO-DATE
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
 > Task :engine:jar
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :engine:compileTestKotlin
 > Task :engine:compileTestJava NO-SOURCE
 > Task :engine:testClasses UP-TO-DATE
+> Task :app:processDebugResources
 
 > Task :engine:test
 
@@ -137,12 +137,7 @@ MaskInpainterTest > keyframe inpainting replaces the overlay on a synthetic vide
 
 MaskInpainterTest > fill is pulled from the surrounding background PASSED
 
-MaskRasterizerTest > feathering produces a gradient that peaks inside the region FAILED
-    java.lang.AssertionError: the middle must be the strongest part of the mask expected:<19> but was:<252>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:120)
-        at com.kartikstudio.engine.MaskRasterizerTest.feathering produces a gradient that peaks inside the region(MaskRasterizerTest.kt:60)
+MaskRasterizerTest > feathering produces a gradient that peaks inside the region PASSED
 
 MaskRasterizerTest > presets resolve inside the frame PASSED
 
@@ -216,7 +211,7 @@ StreamingAndProgressTest > stage index follows the weighted plan PASSED
 
 StreamingAndProgressTest > streaming detection of a chord matches the batch result PASSED
 
-72 tests completed, 4 failed
+72 tests completed, 3 failed
 
 > Task :engine:test FAILED
 > Task :app:compileDebugKotlin
@@ -231,5 +226,5 @@ Execution failed for task ':engine:test'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 37s
+BUILD FAILED in 1m 15s
 22 actionable tasks: 21 executed, 1 from cache
