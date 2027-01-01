@@ -25,8 +25,8 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
 > Task :engine:processTestResources NO-SOURCE
-> Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResValues
+> Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:mergeDebugResources
@@ -38,31 +38,27 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:extractDeepLinksDebug
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
-> Task :app:processDebugResources
 > Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
 > Task :engine:classes UP-TO-DATE
 > Task :engine:jar
+> Task :app:processDebugResources
 
-> Task :engine:compileTestKotlin FAILED
+> Task :engine:compileTestKotlin
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:58:76 No parameter with name 'sampleRate' found.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:58:76 No value passed for parameter 'rateHz'.
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:50 Argument already passed for this parameter.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:70:74 No parameter with name 'sampleRate' found.
+e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:70:74 No value passed for parameter 'rateHz'.
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
 e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:50 Argument already passed for this parameter.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:37 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:43 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:57:46 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:39 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:45 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:58:48 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:44 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/MaskInpainterTest.kt:59:47 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Double' was expected.
 
+> Task :engine:compileTestKotlin FAILED
 > Task :app:compileDebugKotlin
 w: Detected multiple Kotlin daemon sessions at 
 
@@ -79,5 +75,5 @@ Execution failed for task ':engine:compileTestKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 39s
+BUILD FAILED in 1m 41s
 21 actionable tasks: 20 executed, 1 from cache
