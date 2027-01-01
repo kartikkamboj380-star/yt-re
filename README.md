@@ -1,48 +1,200 @@
-# YouTube App Reverse Engineering Suite
-YT-RE provides several facilities aiding the YouTube Android app reverse engineering process. These include our own set of deobfuscation mappings, tracking of obfuscated artifacts across releases, integration with several well-known reverse engineering tools and a local Git repository generator.
+# Kartik Studio — unofficial local media workflow toolkit
 
-## Getting Started
-1. Clone the repo.
-2. Download the correct version (see current branch name) of the YouTube APK, preferably from [APKMirror](https://www.apkmirror.com/apk/google-inc/youtube/) (`nodpi` is the default).
-3. Place the APK at the root of this directory and rename it to `youtube-<version>.apk` (replace `<version>` with the adequate version string).
-4. Run `./gradlew enigma` or `/gradlew jadx` to use and/or edit the mappings (see the tasks' descriptions below).
-5. If you want to, commit and push your work to a fork and open a PR with your changes. Please have a look at the [naming conventions](/CONVENTIONS.md) before submitting one.
+> **Unofficial.** Kartik Studio is an independent project. It is **not affiliated with,
+> endorsed by, or sponsored by YouTube, Google LLC, or the YT-RE mapping project**, and it does
+> not use any private YouTube system. "Kartik" here is the name of this local toolkit, not a
+> YouTube product.
 
-## Gradle Tasks
-YT-RE uses Gradle to provide a number of utility tasks for working with the mappings.
-Please note, to run our build script **Java 17** is required!
+Kartik Studio is a small, offline, owner-consented media toolkit that lives **alongside** the
+YT-RE mappings in this fork. YT-RE is a reverse-engineering toolkit for the YouTube *Android
+app*; Kartik Studio is a *local video/audio/caption workflow* for files **you already hold**.
+The two do not share code, build files, or runtime.
 
-### `enigma`
-Download, setup and launch the latest version of [Enigma](https://github.com/FabricMC/Enigma) automatically configured to use the converted jar and mappings.
+---
 
-Compared to launching Enigma externally, the gradle task adds a name guesser plugin that automatically maps enums and a few constant field names.
+## What it does
 
-### `jadx`
-Download, setup and launch the latest version of [JADX](https://github.com/skylot/jadx) automatically configured to use the provided APK and mappings.
+| | Feature | Command |
+|---|---|---|
+| **A** | Optional `@kartikkamboj` watermark on **your own** media — placement, size, opacity, margin, safe area, PNG preview before export | `kartik watermark` |
+| **B** | Legitimate "save to device": copy a local file to a destination folder, verified by SHA-256. **No downloader, no stream extraction, no DRM bypass** | `kartik save` |
+| **C** | Advisory rights pre-check: audio/visual **similarity** against **reference material you supply locally**, with match type, timestamp range, confidence, source and uncertainty | `kartik rights review` |
+| **D** | Conservative, optional audio chain (hum notch, denoise, de-ess, EQ, compression, EBU R128 loudness, limiter) with before/after measurements and an A/B preview | `kartik enhance` |
+| **E** | Editable captions — SRT/VTT/JSON/TXT, timing tools, reading-speed review, sidecar export, hard burn-in, optional local ASR | `kartik captions` |
+| **F** | Non-destructive quality review — resolution, fps, DAR, duration, black frames, silence, scene cuts, clipping, missing audio, container integrity | `kartik quality` |
+| **G** | Export + hand-off: one pipeline run, a `KARTIK-MANIFEST.json` that records everything, an explicit confirmation gate, and **manual** share instructions | `kartik export` / `kartik confirm` / `kartik handoff` |
 
-Please do not enable JADX's built-in auto-deobfuscation, as this feature can mess with exported package names.
+### What it will never do
 
-### `buildTinyMappingFiles`
-Build Tiny and Tiny v2 mapping files between official (obfuscated) names and our renames ("named").
+* No DRM bypass, paywall circumvention, access-control bypass, or rate-limit evasion.
+* No downloader, scraper, or stream extractor — `save` refuses URLs outright.
+* No watermark/attribution stripping.
+* No pitch/tempo/noise/EQ/crop/mirror tricks intended to defeat content matching.
+* No uploads, no auto-publishing, no telemetry, no credential storage, no hidden network calls.
+* No "Content ID clearance" claim, and no promise that a video will not receive a claim.
+* No "studio quality" claims about the audio chain.
 
-### `buildNamedJar`
-Builds a deobfuscated jar with deobfuscation mappings applied (`youtube-<yt-version>-named.jar`).
+---
 
-### Tasks for updating to a new YT version
-These are of no use to the average user, but are listed here anyway for completeness' sake. To update the project to a new YT version, repeat steps 2 and 3 from [Getting Started](#getting-started), but this time with the YT version you want to update to. Then run the following tasks. Note that they all require passing an additional `newYtVersion` property via `-PnewYtVersion='<new-version>'`.
+## Requirements
 
-#### `matcher`
-Run [Matcher](https://github.com/NebelNidas/Matcher) with the provided `youtube-<current-version>.apk` and `youtube-<new-version>.apk` as inputs, so you can update the mappings to a newer YT version.
+* **Python 3.11+**
+* **ffmpeg** — either a system install, or the static binary that `imageio-ffmpeg` installs
+  (recommended; the project resolves it automatically).
+* Optional: `fonts-noto-devanagari` for Hindi burn-in; `faster-whisper` + local model weights for
+  speech-to-text.
 
-As soon as Matcher is started and has analyzed its input files, select `Matching` → `Auto match all`. Depending on your Computer's hardware, this may take several hours. A modern multi-core CPU with at least 6 cores and 16 GB of RAM are recommended! Matcher itself requires at least 6 GB of memory. After the process has finished, take care of the remaining red entries. You may have to double-check each class and method if any containing children are still unmatched. If you can't find a similar enough counterpart, perhaps the class/method/etc. has been removed from the newer APK. In this case, click the "unmatchable" button in the bottom pane.
+## Install
 
-Once you're confident with your results, go to `File` → `Save matches` and save the file into the `matches` folder. Please name it `<current-version> - <new-version>.match`; see the already existent match files.
+```bash
+cd /path/to/yt-re
+python3 -m venv .venv
+.venv/bin/pip install imageio-ffmpeg numpy scipy pillow pytest
+```
 
-To update the mappings, go to to `File` → `Save mappings (Enigma)`, select the `mappings` folder, give permission to overwrite the existing data and use the following configuration to export the updated files:\
-![mapping export configuration](https://user-images.githubusercontent.com/48808497/202928899-1d90bdfe-d8bd-4565-8e94-23e7fce2e8b8.png)
+`kartik-studio/` needs no installation — run it as a module from that directory:
 
-#### `jadxNewYtVersion`
-Opens the new YouTube version's APK in JADX. This task should only be used for assisting in the matching process, don't import or export any mappings from there.
+```bash
+cd kartik-studio
+../.venv/bin/python -m kartik info
+```
 
-#### `updateIntermediary`
-Generates a new Tiny file with updated intermediaries into the [`./intermediary`](./intermediary/) directory.
+## Quick tour
+
+```bash
+# What is installed, what is missing, and what the policy is
+../.venv/bin/python -m kartik info
+
+# Presets: watermark placements, EQ curves, caption budgets
+../.venv/bin/python -m kartik presets
+
+# Container, streams and structural integrity (read-only)
+../.venv/bin/python -m kartik inspect my-video.mp4
+
+# Feature F - quality/content review, read-only, never changes the file
+../.venv/bin/python -m kartik quality my-video.mp4
+
+# Feature A - look before you leap: render one composited frame
+../.venv/bin/python -m kartik watermark my-video.mp4 --preview /tmp/wm.png
+
+# Feature A - apply to a NEW file (the original is never touched)
+../.venv/bin/python -m kartik watermark my-video.mp4 --out-dir ./out \
+    --i-own-or-am-authorized
+
+# Feature D - conservative audio chain on a copy, with measurements
+../.venv/bin/python -m kartik enhance my-video.mp4 --out-dir ./out \
+    --i-own-or-am-authorized
+
+# Feature E - review and edit an existing caption file
+../.venv/bin/python -m kartik captions review captions.srt
+../.venv/bin/python -m kartik captions shift  my-video.mp4 --input captions.srt \
+    --seconds 0.4 --output fixed.srt
+
+# Feature C - similarity review against YOUR OWN reference files
+../.venv/bin/python -m kartik rights review --file my-video.mp4 --library ./my-library
+
+# Feature G - full pipeline + manifest, then explicit confirmation
+../.venv/bin/python -m kartik export my-video.mp4 --out-dir ./out \
+    --watermark --audio --captions captions.srt --i-own-or-am-authorized
+../.venv/bin/python -m kartik confirm ./out/KARTIK-MANIFEST.json \
+    --i-own-or-am-authorized --captions-reviewed
+
+# Feature B - copy a local file to a destination folder
+../.venv/bin/python -m kartik save my-video.mp4 ~/Downloads
+```
+
+Every command supports `--json` for machine-readable output.
+
+---
+
+## The eight screens
+
+The brief for this project names eight screens. There is **no Android app module in this
+repository**, and no JDK, no Android SDK, and no reachable Maven hosts — so a real Android UI
+cannot be built here (evidence: `AUDIT_REPORT.md`). The same eight screens are delivered as
+eight CLI sub-commands, in the same order:
+
+| Screen | Command | What it shows |
+|---|---|---|
+| **Home** | `kartik info` | tool versions, feature availability, ASR backends, the policy list |
+| **Select Video** | `kartik inspect <file>` | container, streams, duration, bitrate, integrity walk |
+| **Analysis** | `kartik quality <file>` | feature F report: issues, suggestions, scene/timeline |
+| **Audio** | `kartik enhance <file>` | chain preview (`--audit`), before/after metrics, A/B render |
+| **Captions** | `kartik captions <action> <file>` | review, shift, scale, split, merge, snap, burn, transcribe |
+| **Watermark** | `kartik watermark <file>` | geometry plan, PNG preview, then apply |
+| **Export / Save** | `kartik export` / `kartik save` | pipeline + manifest, or a verified local copy |
+| **Review** | `kartik rights review`, `kartik manifest`, `kartik confirm` | similarity findings, manifest summary, publish gate |
+
+---
+
+## Permissions, data and privacy
+
+**Kartik Studio is a desktop CLI. It requests no OS permissions and has no manifest.**
+
+* It reads only the files you name on the command line.
+* It writes only to the output directory you name, plus a cache under
+  `~/.cache/kartik-studio` (temporary PCM, badge images, ASR working files).
+* It makes **no network connections**. There is no `socket`, `urllib`, `requests` or `httpx`
+  import anywhere in `kartik/`; a test asserts that a rights review raises if a socket connect
+  is attempted.
+* It stores **no credentials, tokens, API keys or cookies**, and asks for none.
+* It sends **no telemetry**. Nothing is reported anywhere.
+* Optional ASR backends run **locally**. There is no cloud transcription path, and
+  `--allow-network` is not offered for transcription.
+
+Full detail: [`SECURITY_AND_PRIVACY.md`](SECURITY_AND_PRIVACY.md).
+
+## Originals are never modified
+
+Every mutating command:
+
+1. requires `--i-own-or-am-authorized` (the attestation that you own the media or are
+   authorised to edit it);
+2. records the input's SHA-256 and size before starting;
+3. writes its output to a **new** file (`*.kartik.watermarked.*`, `*.kartik.audio.*`,
+   `*.kartik.subbed.*`, `*.kartik.export.*`);
+4. re-reads the input afterwards and **aborts with a safety error** if a single byte changed.
+
+## Limits worth knowing
+
+* **Rights review ≠ clearance.** It compares your export against reference files *you* supply.
+  It is not YouTube Content ID, it is not a legal opinion, and a low score does not mean a claim
+  will not happen.
+* **ASR needs weights.** Without `faster-whisper` + a local model directory, `kartik captions
+  transcribe` stops with an actionable message. It never invents a transcript.
+* **Hindi burn-in needs a Devanagari font.** Without one, libass renders boxes — the tool
+  detects this and says so.
+* **No VMAF.** The bundled ffmpeg has no `--enable-libvmaf`, so the quality report uses
+  measurable proxies instead of a perceptual score.
+* **Long files are bounded.** Audio analysis is capped at 600 s / 16 kHz mono; the rights
+  review caps at 600 s and marks the result `inconclusive` when it truncates.
+
+## Repository layout
+
+```
+yt-re/                     upstream YT-RE mappings toolkit (untouched)
+├── mappings/ intermediaries/ matches/ tools/   <- YT-RE, unchanged
+└── kartik-studio/         <- this project
+    ├── kartik/            the package
+    ├── tests/             250 tests
+    └── README.md          detail for this sub-project
+```
+
+## Tests
+
+```bash
+cd kartik-studio
+../.venv/bin/python -m pytest -q
+```
+
+See `BUILD_REPORT.md` for the environment, the exact command, and the real result.
+
+## Licence and attribution
+
+YT-RE is CC0 1.0 and its `HEADER` notice is retained. Kartik Studio is original work in this
+same repository and is released under the repository's CC0 1.0 licence. The bundled ffmpeg
+binary keeps its own licence (LGPL/GPL as built); no ffmpeg source is copied into this
+repository.
+
+**Third-party notices:** ffmpeg (via `imageio-ffmpeg`), NumPy (BSD-3), SciPy (BSD-3),
+Pillow (MIT-CMU). No third-party code is vendored into the repository.
