@@ -118,10 +118,10 @@ object AudioEnhancer {
     class GainLimiter(
         private val gain: Float,
         private val ceiling: Float,
-        private val sampleRate: Int,
+        private val rateHz: Int,
     ) {
         private var envelope = 0f
-        private val releaseCoefficient = exp(-1.0 / (0.04 * sampleRate)).toFloat()
+        private val releaseCoefficient = exp(-1.0 / (0.04 * rateHz)).toFloat()
 
         fun process(sample: Float): Float {
             val boosted = sample * gain

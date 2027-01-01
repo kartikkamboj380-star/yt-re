@@ -54,9 +54,9 @@ class MaskInpainterTest {
         val g = (center shr 8) and 0xFF
         val b = center and 0xFF
         // The fill must be close to the blue background, not white and not black.
-        assertEquals("red channel", 0x33, r, 12)
-        assertEquals("green channel", 0x66, g, 12)
-        assertEquals("blue channel", 0xAA, b, 12)
+        assertEquals("red channel", 0x33.toDouble(), r.toDouble(), 12.0)
+        assertEquals("green channel", 0x66.toDouble(), g.toDouble(), 12.0)
+        assertEquals("blue channel", 0xAA.toDouble(), b.toDouble(), 12.0)
     }
 
     @Test
