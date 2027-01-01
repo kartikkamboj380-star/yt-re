@@ -29,46 +29,291 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:parseDebugLocalResources
-> Task :app:mapDebugSourceSetPaths
-> Task :app:checkDebugAarMetadata
 > Task :app:mergeDebugResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:dataBindingGenBaseClassesDebug
 > Task :app:extractDeepLinksDebug
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:processDebugResources
 > Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
 > Task :engine:classes UP-TO-DATE
 > Task :engine:jar
+> Task :engine:compileTestKotlin
+> Task :engine:compileTestJava NO-SOURCE
+> Task :engine:testClasses UP-TO-DATE
 
-> Task :engine:compileTestKotlin FAILED
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:60:50 Argument already passed for this parameter.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:38 Argument type mismatch: actual type is 'kotlin.Int', but 'kotlin.Float' was expected.
-e: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/src/test/kotlin/com/kartikstudio/engine/AudioEnhancerTest.kt:71:50 Argument already passed for this parameter.
+> Task :engine:test
 
+AudioEnhancerTest > peaking filter is unity gain far from the centre frequency FAILED
+    java.lang.AssertionError: expected:<0.707> but was:<0.49521852>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:577)
+        at org.junit.Assert.assertEquals(Assert.java:701)
+        at com.kartikstudio.engine.AudioEnhancerTest.peaking filter is unity gain far from the centre frequency(AudioEnhancerTest.kt:53)
+
+AudioEnhancerTest > gain computation targets the requested loudness PASSED
+
+AudioEnhancerTest > the full chain raises a quiet speech-like signal to the target loudness PASSED
+
+AudioEnhancerTest > limiter applies the configured gain below the ceiling PASSED
+
+AudioEnhancerTest > disabled enhancement produces no filters PASSED
+
+AudioEnhancerTest > high pass removes rumble below the cutoff and keeps speech band FAILED
+    java.lang.AssertionError: 50 Hz must be strongly attenuated: 0.054653987
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.kartikstudio.engine.AudioEnhancerTest.high pass removes rumble below the cutoff and keeps speech band(AudioEnhancerTest.kt:36)
+
+AudioEnhancerTest > limiter never exceeds the ceiling PASSED
+
+AudioEnhancerTest > high shelf boosts presence without touching low frequencies FAILED
+    java.lang.AssertionError: 200 Hz should stay near unity: 0.49500927
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.kartikstudio.engine.AudioEnhancerTest.high shelf boosts presence without touching low frequencies(AudioEnhancerTest.kt:46)
+
+AudioEnhancerTest > chain starts with a high pass and adds clarity stages PASSED
+
+AudioEnhancerTest > level helpers measure pcm correctly PASSED
+
+CaptionsTest > embedded captions are used when generated ones are missing FAILED
+    java.lang.AssertionError: expected:<EMBEDDED> but was:<GENERATED>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at com.kartikstudio.engine.CaptionsTest.embedded captions are used when generated ones are missing(CaptionsTest.kt:90)
+
+CaptionsTest > hindi and hinglish come from the same recognition pass FAILED
+    org.junit.ComparisonFailure: expected:<kaise ho a[ap]> but was:<kaise ho a[pa]>
+        at org.junit.Assert.assertEquals(Assert.java:117)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at com.kartikstudio.engine.CaptionsTest.hindi and hinglish come from the same recognition pass(CaptionsTest.kt:58)
+
+CaptionsTest > romanizer converts devanagari to readable hinglish FAILED
+    org.junit.ComparisonFailure: expected:<kaise ho a[ap]> but was:<kaise ho a[pa]>
+        at org.junit.Assert.assertEquals(Assert.java:117)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at com.kartikstudio.engine.CaptionsTest.romanizer converts devanagari to readable hinglish(CaptionsTest.kt:23)
+
+CaptionsTest > wrapping respects the configured line count PASSED
+
+CaptionsTest > disabled captions produce nothing PASSED
+
+CaptionsTest > burned in mode ignores generated captions PASSED
+
+CaptionsTest > romanizer leaves latin text untouched PASSED
+
+CaptionsTest > all three requested languages are produced PASSED
+
+CaptionsTest > time formatting pads correctly PASSED
+
+CaptionsTest > srt and vtt round trip PASSED
+
+FilterPlannerTest > auto mode without measurements falls back to a neutral correction PASSED
+
+FilterPlannerTest > auto mode boosts saturation for flat footage and sharpening for soft footage PASSED
+
+FilterPlannerTest > disabled preset and zero strength are identity PASSED
+
+FilterPlannerTest > auto mode darkens over-bright footage PASSED
+
+FilterPlannerTest > mono removes colour PASSED
+
+FilterPlannerTest > strength scales every preset proportionally PASSED
+
+FilterPlannerTest > auto mode brightens dark footage and leaves contrast alone when it is fine PASSED
+
+FrameAnalyzerTest > aggregate counts scene changes PASSED
+
+FrameAnalyzerTest > dark and bright frames are measured correctly PASSED
+
+FrameAnalyzerTest > empty input yields the unknown analysis PASSED
+
+FrameAnalyzerTest > aggregate detects flat dark soft footage PASSED
+
+FrameAnalyzerTest > a mid grey frame has mid luma and no contrast PASSED
+
+FrameAnalyzerTest > saturated colour has high saturation and sharp edges raise sharpness PASSED
+
+MaskInpainterTest > a moving scene cross-fades between keyframe patches PASSED
+
+MaskInpainterTest > pixels outside the mask are never modified PASSED
+
+MaskInpainterTest > inpainting removes the watermark colour from the masked area PASSED
+
+MaskInpainterTest > an empty mask leaves the frame untouched PASSED
+
+MaskInpainterTest > keyframe inpainting replaces the overlay on a synthetic video PASSED
+
+MaskInpainterTest > fill is pulled from the surrounding background PASSED
+
+MaskRasterizerTest > presets resolve inside the frame PASSED
+
+MaskRasterizerTest > inside the region is fully covered and outside is untouched PASSED
+
+MaskRasterizerTest > feathering produces intermediate coverage at the border FAILED
+    java.lang.AssertionError: expected partial coverage at the border, was 255
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.kartikstudio.engine.MaskRasterizerTest.feathering produces intermediate coverage at the border(MaskRasterizerTest.kt:47)
+
+MaskRasterizerTest > overlapping regions union instead of compounding FAILED
+    java.lang.AssertionError: expected:<255> but was:<0>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at com.kartikstudio.engine.MaskRasterizerTest.overlapping regions union instead of compounding(MaskRasterizerTest.kt:57)
+
+MaskRasterizerTest > no regions produces an empty coverage map PASSED
+
+MusicDetectorTest > silence is never flagged FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.silence is never flagged(MusicDetectorTest.kt:49)
+
+MusicDetectorTest > disabled detection returns no regions but still reports statistics FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.disabled detection returns no regions but still reports statistics(MusicDetectorTest.kt:57)
+
+MusicDetectorTest > regions keep their timing and are ordered FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.regions keep their timing and are ordered(MusicDetectorTest.kt:89)
+
+MusicDetectorTest > report documents that it is a heuristic PASSED
+
+MusicDetectorTest > speech-like bursts are not flagged as music FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.speech-like bursts are not flagged as music(MusicDetectorTest.kt:41)
+
+MusicDetectorTest > music playing behind speech is detected FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:71)
+
+MusicDetectorTest > white noise is not flagged as music FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.white noise is not flagged as music(MusicDetectorTest.kt:33)
+
+MusicDetectorTest > very short blips are filtered out PASSED
+
+MusicDetectorTest > a sustained chord is flagged as suspected music FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.MusicDetectorTest.a sustained chord is flagged as suspected music(MusicDetectorTest.kt:20)
+
+MusicProtectionTest > duck action attenuates instead of silencing PASSED
+
+MusicProtectionTest > regions are clamped to the media duration FAILED
+    java.lang.AssertionError: expected:<10000> but was:<12000>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:647)
+        at org.junit.Assert.assertEquals(Assert.java:633)
+        at com.kartikstudio.engine.MusicProtectionTest.regions are clamped to the media duration(MusicProtectionTest.kt:62)
+
+MusicProtectionTest > replacement behaves like mute for the original audio PASSED
+
+MusicProtectionTest > mute action silences every detected region PASSED
+
+MusicProtectionTest > envelope fades in and out instead of clicking PASSED
+
+MusicProtectionTest > envelope is unity outside protected regions PASSED
+
+MusicProtectionTest > replace action carries the replacement track name PASSED
+
+MusicProtectionTest > overlapping regions are merged PASSED
+
+MusicProtectionTest > action none leaves the plan empty PASSED
+
+ProcessingPipelineTest > a minimal configuration skips the expensive stages PASSED
+
+ProcessingPipelineTest > custom mask regions are combined with the preset PASSED
+
+ProcessingPipelineTest > missing audio disables audio stages and warns PASSED
+
+ProcessingPipelineTest > progress weights add up to one across enabled stages PASSED
+
+ProcessingPipelineTest > a full configuration enables every processing stage FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at com.kartikstudio.engine.ProcessingPipelineTest.a full configuration enables every processing stage(ProcessingPipelineTest.kt:49)
+
+ProcessingPipelineTest > replacement without a track degrades to mute and warns PASSED
+
+ProcessingPipelineTest > watermark removal always states its limitation PASSED
+
+StreamingAndProgressTest > streaming collector matches batch description exactly FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.StreamingAndProgressTest.streaming collector matches batch description exactly(StreamingAndProgressTest.kt:15)
+
+StreamingAndProgressTest > stage index follows the weighted plan PASSED
+
+StreamingAndProgressTest > streaming detection of a chord matches the batch result FAILED
+    java.lang.ArrayIndexOutOfBoundsException: Index 1024 out of bounds for length 1024
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.emit(MusicDetector.kt:231)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept(MusicDetector.kt:213)
+        at com.kartikstudio.engine.MusicDetector$DescriptorCollector.accept$default(MusicDetector.kt:204)
+        at com.kartikstudio.engine.MusicDetector.describe(MusicDetector.kt:269)
+        at com.kartikstudio.engine.StreamingAndProgressTest.streaming detection of a chord matches the batch result(StreamingAndProgressTest.kt:40)
+
+72 tests completed, 19 failed
+
+> Task :engine:test FAILED
 > Task :app:compileDebugKotlin
 w: Detected multiple Kotlin daemon sessions at 
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':engine:compileTestKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+Execution failed for task ':engine:test'.
+> There were failing tests. See the report at: file:///home/runner/work/yt-re/yt-re/kartik-studio/engine/build/reports/tests/test/index.html
 
 * Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 37s
-21 actionable tasks: 20 executed, 1 from cache
+BUILD FAILED in 1m 33s
+22 actionable tasks: 21 executed, 1 from cache
