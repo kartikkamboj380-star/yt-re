@@ -1,0 +1,110 @@
+package com.kartikstudio.engine
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MusicDetectorTest {
+
+    private val sampleRate = 16_000
+    private val hopMs = 250L
+
+    @Test
+    fun `a sustained chord is flagged as suspected music`() {
+        val chord = TestSignals.mix(
+            TestSignals.sine(220f, 6_000, sampleRate, 0.3f),
+            TestSignals.sine(330f, 6_000, sampleRate, 0.3f),
+            TestSignals.sine(440f, 6_000, sampleRate, 0.3f),
+        )
+        val descriptors = MusicDetector.describe(chord, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
+
+        assertTrue("expected at least one suspected region", report.hasRegions)
+        val region = report.regions.first()
+        assertTrue("confidence ${region.confidence} should clear the threshold", region.confidence >= 0.55f)
+        assertTrue("region should cover most of the clip", region.durationMs > 3_000)
+        assertTrue("reasons should explain the detection", region.reasons.isNotEmpty())
+    }
+
+    @Test
+    fun `white noise is not flagged as music`() {
+        val noise = TestSignals.noise(6_000, sampleRate, amplitude = 0.3f)
+        val descriptors = MusicDetector.describe(noise, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
+        assertFalse("noise must not be treated as music: ${report.regions}", report.hasRegions)
+    }
+
+    @Test
+    fun `speech-like bursts are not flagged as music`() {
+        val speech = TestSignals.speechLike(6_000, sampleRate)
+        val descriptors = MusicDetector.describe(speech, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
+        assertFalse("speech must not be treated as music: ${report.regions}", report.hasRegions)
+    }
+
+    @Test
+    fun `silence is never flagged`() {
+        val silence = FloatArray(16_000 * 4)
+        val descriptors = MusicDetector.describe(silence, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
+        assertFalse(report.hasRegions)
+    }
+
+    @Test
+    fun `disabled detection returns no regions but still reports statistics`() {
+        val chord = TestSignals.sine(440f, 3_000, sampleRate, 0.4f)
+        val descriptors = MusicDetector.describe(chord, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig(enabled = false))
+        assertFalse(report.hasRegions)
+        assertTrue(report.analysedHops > 0)
+    }
+
+    @Test
+    fun `music playing behind speech is detected`() {
+        val music = TestSignals.mix(
+            TestSignals.sine(196f, 6_000, sampleRate, 0.35f),
+            TestSignals.sine(294f, 6_000, sampleRate, 0.35f),
+        )
+        val speech = TestSignals.speechLike(6_000, sampleRate)
+        val mixed = TestSignals.mix(music, speech)
+        val descriptors = MusicDetector.describe(mixed, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
+        assertTrue("music under speech should still be flagged", report.hasRegions)
+    }
+
+    @Test
+    fun `regions keep their timing and are ordered`() {
+        val music = TestSignals.sine(300f, 4_000, sampleRate, 0.4f)
+        val silence = FloatArray(16_000 * 2)
+        val music2 = TestSignals.mix(
+            TestSignals.sine(300f, 4_000, sampleRate, 0.4f),
+            TestSignals.sine(450f, 4_000, sampleRate, 0.4f),
+        )
+        val combined = TestSignals.mix(
+            FloatArray(16_000 * 5) { music.getOrElse(it) { 0f } },
+            FloatArray(16_000 * 6) { silence.getOrElse(it) { 0f } },
+            music2,
+        )
+        val descriptors = MusicDetector.describe(combined, sampleRate, hopMs)
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
+        val sorted = report.regions.sortedBy { it.startMs }
+        assertEquals(report.regions, sorted)
+        assertTrue(report.regions.all { it.endMs > it.startMs })
+    }
+
+    @Test
+    fun `very short blips are filtered out`() {
+        val descriptors = listOf(
+            AudioDescriptor(1_000, -20f, 0.5f, 0.9f, 8, 900f),
+        )
+        val report = MusicDetector.detect(descriptors, MusicDetectionConfig(minRegionMs = 5_000))
+        assertFalse("a 250 ms blip must not create a region", report.hasRegions)
+    }
+
+    @Test
+    fun `report documents that it is a heuristic`() {
+        assertTrue(MusicDetectionReport.METHOD_DESCRIPTION.contains("heuristic"))
+        assertTrue(MusicDetectionReport.METHOD_DESCRIPTION.contains("does not identify"))
+    }
+}
