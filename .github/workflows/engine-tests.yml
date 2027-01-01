@@ -56,9 +56,18 @@ jobs:
           print("\n".join(rows) if rows else "_no test results produced_")
           PY
           echo '(see engine-tests.md)' > /dev/null
-          git config user.name "kartik-studio ci"
-          git config user.email "ci@kartikstudio.local"
-          git add kartik-studio/ci-diagnostics
-          git diff --cached --quiet || git commit -q -m "ci: record engine test results"
-          git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
-          git push -q origin "HEAD:${GITHUB_REF_NAME}" || true
+          publish() {
+            git config user.name "kartik-studio ci"
+            git config user.email "ci@kartikstudio.local"
+            for attempt in 1 2 3 4 5; do
+              git add kartik-studio/ci-diagnostics
+              git diff --cached --quiet || git commit -q -m "ci: record engine test results"
+              git fetch -q origin "${GITHUB_REF_NAME}" || true
+              git rebase -q --autostash "origin/${GITHUB_REF_NAME}" >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1 || true
+              if git push -q origin "HEAD:${GITHUB_REF_NAME}"; then return 0; fi
+              sleep 5
+            done
+            echo "could not publish results"
+            return 0
+          }
+          publish

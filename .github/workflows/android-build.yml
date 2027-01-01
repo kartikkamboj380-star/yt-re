@@ -21,26 +21,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android SDK
+      - name: Check Android SDK
         run: |
-          set -e
-          mkdir -p "$HOME/android-sdk/cmdline-tools"
-          cd "$HOME/android-sdk/cmdline-tools"
-          curl -fsSL -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q tools.zip
-          mv cmdline-tools latest || true
-          cd "$HOME/android-sdk"
-          yes | latest/bin/sdkmanager --licenses > /dev/null || true
-          latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
       - name: Run unit tests
         working-directory: kartik-studio
-        env:
-          ANDROID_HOME: ${{ env.HOME }}/android-sdk
         run: ./gradlew :app:testDebugUnitTest :engine:test --no-daemon --console=plain 2>&1 | tee /tmp/android-build.log
       - name: Build debug APK
         working-directory: kartik-studio
-        env:
-          ANDROID_HOME: ${{ env.HOME }}/android-sdk
         run: ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee -a /tmp/android-build.log
       - name: Upload APK
         if: always()
@@ -90,9 +81,18 @@ jobs:
           if [ -f /tmp/android-build.log ]; then
             tail -c 200000 /tmp/android-build.log > kartik-studio/ci-diagnostics/android-build-last-run.log || true
           fi
-          git config user.name "kartik-studio ci"
-          git config user.email "ci@kartikstudio.local"
-          git add kartik-studio/ci-diagnostics
-          git diff --cached --quiet || git commit -q -m "ci: record android build results"
-          git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
-          git push -q origin "HEAD:${GITHUB_REF_NAME}" || true
+          publish() {
+            git config user.name "kartik-studio ci"
+            git config user.email "ci@kartikstudio.local"
+            for attempt in 1 2 3 4 5; do
+              git add kartik-studio/ci-diagnostics
+              git diff --cached --quiet || git commit -q -m "ci: record android build results"
+              git fetch -q origin "${GITHUB_REF_NAME}" || true
+              git rebase -q --autostash "origin/${GITHUB_REF_NAME}" >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1 || true
+              if git push -q origin "HEAD:${GITHUB_REF_NAME}"; then return 0; fi
+              sleep 5
+            done
+            echo "could not publish diagnostics"
+            return 0
+          }
+          publish
