@@ -1,16 +1,16 @@
 {
   "totals": {
     "tests": 72,
-    "failures": 19,
+    "failures": 8,
     "errors": 0,
     "skipped": 0,
-    "duration": 0.6940000000000001
+    "duration": 0.6600000000000001
   },
   "suites": [
     {
       "suite": "com.kartikstudio.engine.AudioEnhancerTest",
       "tests": 10,
-      "failures": 3,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
@@ -38,28 +38,28 @@
     {
       "suite": "com.kartikstudio.engine.MaskInpainterTest",
       "tests": 6,
-      "failures": 0,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
     {
       "suite": "com.kartikstudio.engine.MaskRasterizerTest",
       "tests": 5,
-      "failures": 2,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
     {
       "suite": "com.kartikstudio.engine.MusicDetectorTest",
       "tests": 9,
-      "failures": 7,
+      "failures": 2,
       "errors": 0,
       "skipped": 0
     },
     {
       "suite": "com.kartikstudio.engine.MusicProtectionTest",
       "tests": 9,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
@@ -73,7 +73,7 @@
     {
       "suite": "com.kartikstudio.engine.StreamingAndProgressTest",
       "tests": 3,
-      "failures": 2,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     }
