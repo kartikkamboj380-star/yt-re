@@ -19,8 +19,8 @@ Please add the Kotlin plugin to the common parent project or the root project, t
 If the parent project does not need the plugin, add 'apply false' to the plugin line.
 See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl
 The Kotlin plugin was loaded in the following projects: ':app', ':engine'
-> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :engine:processResources NO-SOURCE
@@ -28,22 +28,26 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :app:generateDebugResValues
 > Task :app:dataBindingMergeDependencyArtifactsDebug
 > Task :app:generateDebugResources
+
+> Task :engine:compileKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:parseDebugLocalResources
-> Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugAarMetadata
+> Task :app:dataBindingGenBaseClassesDebug
+> Task :app:mapDebugSourceSetPaths
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
-> Task :app:dataBindingGenBaseClassesDebug
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:processDebugResources
-> Task :engine:compileKotlin
 > Task :engine:compileJava NO-SOURCE
 > Task :engine:classes UP-TO-DATE
 > Task :engine:jar
@@ -51,7 +55,7 @@ The Kotlin plugin was loaded in the following projects: ':app', ':engine'
 > Task :engine:compileTestJava NO-SOURCE
 > Task :engine:testClasses UP-TO-DATE
 
-> Task :engine:test
+> Task :engine:test FAILED
 
 AudioEnhancerTest > peaking filter is unity gain far from the centre frequency PASSED
 
@@ -149,10 +153,15 @@ MusicDetectorTest > regions keep their timing and are ordered PASSED
 
 MusicDetectorTest > report documents that it is a heuristic PASSED
 
-MusicDetectorTest > speech-like bursts are not flagged as music PASSED
+MusicDetectorTest > speech-like bursts are not flagged as music FAILED
+    java.lang.AssertionError: speech must not be treated as music: [SuspectRegion(startMs=0, endMs=2000, confidence=0.60646623, reasons=[sustained harmonic (tonal) energy, steady rhythmic onset flux, narrow spectral peaks typical of notes/chords]), SuspectRegion(startMs=4000, endMs=5000, confidence=0.7101078, reasons=[sustained harmonic (tonal) energy, steady rhythmic onset flux, narrow spectral peaks typical of notes/chords])]
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at com.kartikstudio.engine.MusicDetectorTest.speech-like bursts are not flagged as music(MusicDetectorTest.kt:59)
 
 MusicDetectorTest > music playing behind speech is detected FAILED
-    java.lang.AssertionError: music under speech should still be flagged; descriptors=rms=-8.7 flux=2.000 harm=0.909 peaks=21 ton=0.000 | rms=-8.2 flux=0.567 harm=0.743 peaks=22 ton=0.000 | rms=-8.1 flux=0.549 harm=0.963 peaks=22 ton=0.000 | rms=-8.0 flux=0.669 harm=0.822 peaks=16 ton=0.000 report=[]
+    java.lang.AssertionError: music under speech should still be flagged; descriptors=rms=-8.7 flux=2.000 harm=0.909 peaks=3 ton=0.000 | rms=-8.2 flux=0.304 harm=0.743 peaks=3 ton=0.297 | rms=-8.1 flux=0.320 harm=0.963 peaks=2 ton=0.002 | rms=-8.0 flux=0.307 harm=0.822 peaks=3 ton=0.000 report=[]
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.assertTrue(Assert.java:42)
         at com.kartikstudio.engine.MusicDetectorTest.music playing behind speech is detected(MusicDetectorTest.kt:89)
@@ -161,11 +170,7 @@ MusicDetectorTest > white noise is not flagged as music PASSED
 
 MusicDetectorTest > very short blips are filtered out PASSED
 
-MusicDetectorTest > a sustained chord is flagged as suspected music FAILED
-    java.lang.AssertionError: expected at least one suspected region; descriptors=rms=-8.7 flux=2.000 harm=1.000 peaks=8 ton=0.000 | rms=-8.7 flux=0.670 harm=0.965 peaks=10 ton=0.000 | rms=-8.7 flux=0.670 harm=1.000 peaks=8 ton=0.000 | rms=-8.7 flux=0.670 harm=0.965 peaks=10 ton=0.000 report=[]
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.kartikstudio.engine.MusicDetectorTest.a sustained chord is flagged as suspected music(MusicDetectorTest.kt:35)
+MusicDetectorTest > a sustained chord is flagged as suspected music PASSED
 
 MusicProtectionTest > duck action attenuates instead of silencing PASSED
 
@@ -207,7 +212,6 @@ StreamingAndProgressTest > streaming detection of a chord matches the batch resu
 
 72 tests completed, 2 failed
 
-> Task :engine:test FAILED
 > Task :app:compileDebugKotlin
 w: Detected multiple Kotlin daemon sessions at 
 
@@ -220,5 +224,5 @@ Execution failed for task ':engine:test'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 7s
+BUILD FAILED in 1m 15s
 22 actionable tasks: 21 executed, 1 from cache
