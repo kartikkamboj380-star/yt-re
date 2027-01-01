@@ -1,10 +1,10 @@
 {
   "totals": {
     "tests": 72,
-    "failures": 1,
+    "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "duration": 0.5
+    "duration": 0.41600000000000004
   },
   "suites": [
     {
@@ -52,7 +52,7 @@
     {
       "suite": "com.kartikstudio.engine.MusicDetectorTest",
       "tests": 9,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
