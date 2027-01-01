@@ -58,7 +58,7 @@ enum class CaptionSourceMode {
 
 data class CaptionConfig(
     val enabled: Boolean = true,
-    val sourceMode: CaptionSourceMode = CaptionSourceMode.PREFER_GENERATED,
+    val sourceMode: CaptionSourceMode = CaptionSourceMode.PREFER_EMBEDDED,
     /** Preferred language order, e.g. ["hi", "en"]. Hinglish uses "hi" with Latin script. */
     val languages: List<CaptionLanguage> = listOf(CaptionLanguage.HINDI, CaptionLanguage.ENGLISH, CaptionLanguage.HINGLISH),
     val band: CaptionBand = CaptionBand(),

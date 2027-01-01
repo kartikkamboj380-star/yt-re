@@ -84,6 +84,11 @@ object CaptionPipeline {
         embedded: List<CaptionTrack>,
         config: CaptionConfig,
     ): CaptionTrack? {
+        // A track that is already Hinglish (Latin-script Hindi) is used as-is.
+        val direct = generated.firstOrNull { it.language == CaptionLanguage.HINGLISH }
+            ?: embedded.firstOrNull { it.language == CaptionLanguage.HINGLISH }
+        if (direct != null && direct.cues.isNotEmpty()) return direct
+
         val hindi = generated.firstOrNull { it.language == CaptionLanguage.HINDI }
             ?: embedded.firstOrNull { it.language == CaptionLanguage.HINDI }
         if (hindi == null) return null

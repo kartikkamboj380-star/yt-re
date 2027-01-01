@@ -55,8 +55,11 @@ object MaskInpainter {
         val levelsHeight = ArrayList<Int>()
 
         // Level 0: colour premultiplied by trust (1 = trustworthy source pixel, 0 = hole).
+        // Masked pixels are excluded from the pyramid entirely (binary weight) rather than blended
+        // in. Feathering a bright logo into its own replacement would leak the logo colour back
+        // into the fill; the soft edge is applied later, when the fill is composited.
         val baseWeight = FloatArray(width * height) {
-            1f - (coverage[it].toInt() and 0xFF) / 255f
+            if ((coverage[it].toInt() and 0xFF) > COVERAGE_THRESHOLD) 0f else 1f
         }
         var color = FloatArray(width * height * 3) {
             val pixel = source[it / 3]

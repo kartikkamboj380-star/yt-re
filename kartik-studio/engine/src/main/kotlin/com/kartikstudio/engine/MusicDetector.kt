@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
  * @property harmonicRatio tonal energy / total energy (0..1).
  * @property peakCount number of prominent spectral peaks, an indicator of chords or melody.
  * @property centroid Hz, brightness of the spectrum.
+ * @property tonality narrow peak energy / total energy, a noise-vs-tone discriminator.
  */
 data class AudioDescriptor(
     val timestampMs: Long,
@@ -22,6 +23,13 @@ data class AudioDescriptor(
     val harmonicRatio: Float,
     val peakCount: Int,
     val centroid: Float,
+    /**
+     * Share of spectral energy that sits in narrow peaks (magnitude > 4x the local mean).
+     *
+     * Tonal sounds (notes, chords, sung vowels) are peaky; broadband noise and fricatives spread
+     * their energy evenly and score low. This is what separates music from hiss and cymbal noise.
+     */
+    val tonality: Float,
 )
 
 /** Result of a protected-music scan. */
@@ -58,6 +66,9 @@ object MusicDetector {
 
     private const val FFT_SIZE = 1024
     private const val HISTORICAL_RMS_DB = -50f
+
+    /** Below this share of peak energy a hop is considered broadband noise, not music. */
+    private const val MIN_TONALITY = 0.18f
 
     fun detect(descriptors: List<AudioDescriptor>, config: MusicDetectionConfig): MusicDetectionReport {
         if (descriptors.isEmpty()) {
@@ -167,7 +178,12 @@ object MusicDetector {
         val harmonic = (d.harmonicRatio / 0.55f).coerceIn(0f, 1f)
         val flux = (d.spectralFlux / 0.35f).coerceIn(0f, 1f)
         val peaks = (d.peakCount / 5f).coerceIn(0f, 1f)
-        return ((harmonic * 0.45f + flux * 0.30f + peaks * 0.25f) * loudnessGate).coerceIn(0f, 1f)
+        val tonal = (d.tonality / 0.55f).coerceIn(0f, 1f)
+        // Broadband noise can look "harmonic" to an autocorrelation every now and then, but it has
+        // no narrow spectral peaks, so tonality gates the whole score.
+        val gate = if (d.tonality < MIN_TONALITY) 0f else 1f
+        return ((harmonic * 0.35f + flux * 0.25f + peaks * 0.20f + tonal * 0.20f) * loudnessGate * gate)
+            .coerceIn(0f, 1f)
     }
 
     private fun reasonsFor(descriptors: List<AudioDescriptor>): List<String> {
@@ -176,9 +192,11 @@ object MusicDetector {
         val harmonic = descriptors.map { it.harmonicRatio }.average()
         val flux = descriptors.map { it.spectralFlux }.average()
         val peaks = descriptors.map { it.peakCount }.average()
+        val tonality = descriptors.map { it.tonality }.average()
         if (harmonic >= 0.42f) reasons.add("sustained harmonic (tonal) energy")
         if (flux >= 0.22f) reasons.add("steady rhythmic onset flux")
         if (peaks >= 3.5f) reasons.add("multiple simultaneous spectral peaks")
+        if (tonality >= 0.3f) reasons.add("narrow spectral peaks typical of notes/chords")
         return reasons
     }
 
@@ -191,7 +209,9 @@ object MusicDetector {
      */
     class DescriptorCollector(private val sampleRate: Int, private val hopMs: Long) {
 
-        private val hopSamples = (sampleRate * hopMs / 1000.0).roundToInt().coerceAtLeast(64)
+        // The analysis window is the hop itself, so it must stay long enough for a meaningful
+        // spectrum even when the caller asks for a short hop at a low sample rate.
+        private val hopSamples = (sampleRate * hopMs / 1000.0).roundToInt().coerceAtLeast(MIN_HOP_SAMPLES)
         private val window = FloatArray(FFT_SIZE) {
             (0.5 - 0.5 * kotlin.math.cos(2.0 * Math.PI * it / (FFT_SIZE - 1))).toFloat()
         }
@@ -218,6 +238,10 @@ object MusicDetector {
 
         fun finish(): List<AudioDescriptor> = output
 
+        private companion object {
+            const val MIN_HOP_SAMPLES = 256
+        }
+
         private fun emit() {
             val hop = carry.copyOf(hopSamples)
             var sumSq = 0.0
@@ -241,9 +265,10 @@ object MusicDetector {
             val flux = spectralFlux(magnitudes, previousSpectrum)
             val peaks = peakCount(magnitudes)
             val centroid = centroid(magnitudes, sampleRate)
+            val tonality = tonality(magnitudes)
             System.arraycopy(magnitudes, 0, previousSpectrum, 0, FFT_SIZE / 2)
 
-            val timestampMs = consumedSamples * 1000L / sampleRate + hopMs / 2
+            val timestampMs = consumedSamples * 1000L / sampleRate + hopSamples * 500L / sampleRate
             consumedSamples += hopSamples
             output.add(
                 AudioDescriptor(
@@ -253,6 +278,7 @@ object MusicDetector {
                     harmonicRatio = harmony,
                     peakCount = peaks,
                     centroid = centroid,
+                    tonality = tonality,
                 )
             )
         }
@@ -281,6 +307,36 @@ object MusicDetector {
             count++
         }
         return if (count == 0) 0f else (sum / count).coerceIn(0f, 2f)
+    }
+
+    /**
+     * Share of the spectral energy that lives in narrow peaks.
+     *
+     * The local baseline is a moving average over +/- 8 bins; anything more than four times that
+     * baseline counts as a peak. White noise stays under ~0.1, a sine or a chord goes above ~0.7.
+     */
+    private fun tonality(magnitudes: FloatArray): Float {
+        val size = magnitudes.size
+        if (size < 32) return 0f
+        var total = 0.0
+        var peakEnergy = 0.0
+        for (k in 2 until size - 1) {
+            val value = magnitudes[k]
+            val energy = value * value
+            total += energy
+            var baseline = 0f
+            var count = 0
+            for (j in maxOf(1, k - 8)..minOf(size - 1, k + 8)) {
+                baseline += magnitudes[j]
+                count++
+            }
+            val mean = if (count == 0) 0f else baseline / count
+            if (value > mean * 4f && value > magnitudes[k - 1] && value >= magnitudes[k + 1]) {
+                peakEnergy += energy
+            }
+        }
+        if (total <= 1e-9) return 0f
+        return (peakEnergy / total).toFloat().coerceIn(0f, 1f)
     }
 
     private fun peakCount(magnitudes: FloatArray): Int {

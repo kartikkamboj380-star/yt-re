@@ -85,7 +85,9 @@ object DevanagariRomanizer {
                             out.append('a')
                         }
                         next == null -> {
-                            // Word-final consonants are not followed by a vowel in Hindi speech.
+                            // Word-final consonants carry no pronounced inherent vowel in Hindi
+                            // speech, and dropping it gives the spelling people actually type
+                            // (आप -> "aap", not "aapa").
                         }
                         else -> out.append('a')
                     }
@@ -101,11 +103,8 @@ object DevanagariRomanizer {
     }
 
     private fun tidy(text: String): String {
-        var result = text.replace("  ", " ")
-        // Long vowels ("aa", "ee", "oo") are unavoidable in a strict transliteration but unreadable
-        // in subtitles; fold them. English words that were not Devanagari in the first place never
-        // contain these doubled vowel pairs, so folding cannot damage them.
-        result = result.replace("aa", "a").replace("ee", "i").replace("oo", "u")
-        return result.replace(Regex(" +"), " ").trim()
+        // Long vowels are kept as written: "aap", "hoon" and "theek" are the spellings Hinglish
+        // readers expect, so folding "aa"/"ee"/"oo" would make the output worse, not better.
+        return text.replace(Regex(" +"), " ").trim()
     }
 }

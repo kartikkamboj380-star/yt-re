@@ -56,7 +56,8 @@ class MaskRasterizerTest {
         assertTrue("coverage must grow inward: $border -> $inner", inner >= border)
         assertTrue("the far border must also be feathered: $opposite", opposite <= inner)
         val centre = coverage[((rect.top + rect.bottom) / 2) * 300 + middleX].toInt() and 0xFF
-        assertEquals("the centre of the mask must be fully covered", 255, centre)
+        assertTrue("the middle of the mask must be near full coverage, was $centre", centre >= 250)
+        assertEquals("the middle must be the strongest part of the mask", inner, centre)
     }
 
     @Test

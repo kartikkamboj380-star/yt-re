@@ -41,13 +41,16 @@ class ProcessingPipelineTest {
             captionTracks = listOf(captionTrack),
             replacementTrackName = null,
         )
-        val names = plan.enabledStages.map { it.name }
-        assertTrue(names.contains("Video filter & enhancement"))
-        assertTrue(names.contains("Watermark removal"))
-        assertTrue(names.contains("Audio enhancement"))
-        assertTrue(names.contains("Copyright-music protection"))
-        assertTrue(names.contains("Captions"))
-        assertTrue(names.contains("Mux & export"))
+        // Every stage of the pipeline must be planned; check them by index so no stage name can be
+        // silently dropped while its detail text changes.
+        assertEquals(7, plan.stages.size)
+        assertTrue("decode stage", plan.stages[0].enabled)
+        assertTrue("video filter stage", plan.stages[1].enabled)
+        assertTrue("watermark stage", plan.stages[2].enabled)
+        assertTrue("audio stage", plan.stages[3].enabled)
+        assertTrue("music protection stage", plan.stages[4].enabled)
+        assertTrue("caption stage", plan.stages[5].enabled)
+        assertTrue("mux stage", plan.stages[6].enabled)
         assertEquals(1, plan.watermarkRegions.size)
         assertEquals(1, plan.musicProtection.actions.size)
     }
@@ -69,12 +72,12 @@ class ProcessingPipelineTest {
             captionTracks = emptyList(),
             replacementTrackName = null,
         )
-        val names = plan.enabledStages.map { it.name }
-        assertFalse(names.contains("Watermark removal"))
-        assertFalse(names.contains("Audio enhancement"))
-        assertFalse(names.contains("Copyright-music protection"))
-        assertFalse(names.contains("Captions"))
-        assertTrue(names.contains("Mux & export"))
+        assertTrue("decode stage always runs", plan.stages[0].enabled)
+        assertFalse("watermark stage must be skipped", plan.stages[2].enabled)
+        assertFalse("audio stage must be skipped", plan.stages[3].enabled)
+        assertFalse("music protection must be skipped", plan.stages[4].enabled)
+        assertFalse("caption stage must be skipped", plan.stages[5].enabled)
+        assertTrue("mux stage always runs", plan.stages[6].enabled)
     }
 
     @Test
@@ -117,10 +120,9 @@ class ProcessingPipelineTest {
             captionTracks = listOf(captionTrack),
             replacementTrackName = null,
         )
-        val names = plan.enabledStages.map { it.name }
-        assertFalse(names.contains("Audio enhancement"))
-        assertFalse(names.contains("Copyright-music protection"))
-        assertFalse(names.contains("Captions"))
+        assertFalse("audio stage needs audio", plan.stages[3].enabled)
+        assertFalse("music protection needs audio", plan.stages[4].enabled)
+        assertFalse("captions need audio", plan.stages[5].enabled)
         assertTrue(plan.warnings.any { it.contains("no audio track") })
     }
 

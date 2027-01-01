@@ -53,15 +53,24 @@ object TestSignals {
         }
     }
 
-    /** Amplitude-modulated noise burst: speech-like, non-periodic, bursty. */
+    /**
+     * Speech-like signal: a glide through formant bands whose pitch changes every 60 ms, so there
+     * is no steady periodicity across a 250 ms analysis hop. That is exactly what separates speech
+     * from a held note, musically and acoustically.
+     */
     fun speechLike(durationMs: Int, sampleRate: Int, seed: Long = 7L): FloatArray {
-        val noise = noise(durationMs, sampleRate, amplitude = 0.3f, seed = seed)
-        val count = noise.size
+        val count = (durationMs / 1000.0 * sampleRate).toInt()
+        val noise = noise(durationMs, sampleRate, amplitude = 0.05f, seed = seed)
+        var phase = 0.0
         return FloatArray(count) { i ->
-            val phase = (i.toDouble() / sampleRate) * 2.0 * PI
-            val syllable = (0.5 + 0.5 * sin(phase * 4.0)).coerceIn(0.0, 1.0)
-            val word = if ((i / (sampleRate / 3)) % 2 == 0) 1.0 else 0.15
-            (noise[i] * syllable * word).toFloat()
+            val syllableIndex = i / (sampleRate * 60 / 1000)
+            // Pseudo-random pitch per syllable: 110-220 Hz, never stable across the hop.
+            val pitch = 110.0 + ((syllableIndex * 37) % 110)
+            phase += 2.0 * PI * pitch / sampleRate
+            val syllablePhase = (i.toDouble() / (sampleRate * 0.06)) * 2.0 * PI
+            val envelope = (0.4 + 0.6 * kotlin.math.abs(sin(syllablePhase / 2.0))).coerceIn(0.0, 1.0)
+            val tone = (0.25 * sin(phase) + 0.12 * sin(2.0 * phase) + 0.05 * sin(3.0 * phase))
+            (tone * envelope + noise[i]).toFloat()
         }
     }
 

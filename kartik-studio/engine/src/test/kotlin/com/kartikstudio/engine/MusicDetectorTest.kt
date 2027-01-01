@@ -81,11 +81,14 @@ class MusicDetectorTest {
             TestSignals.sine(300f, 4_000, sampleRate, 0.4f),
             TestSignals.sine(450f, 4_000, sampleRate, 0.4f),
         )
-        val combined = TestSignals.mix(
-            FloatArray(16_000 * 5) { music.getOrElse(it) { 0f } },
-            FloatArray(16_000 * 6) { silence.getOrElse(it) { 0f } },
-            music2,
-        )
+        // 5 s of music, 2 s of silence, then 4 s of music.
+        val combined = FloatArray(16_000 * 11) { index ->
+            when {
+                index < 16_000 * 5 -> music.getOrElse(index) { 0f }
+                index < 16_000 * 7 -> silence.getOrElse(index - 16_000 * 5) { 0f }
+                else -> music2.getOrElse(index - 16_000 * 7) { 0f }
+            }
+        }
         val descriptors = MusicDetector.describe(combined, sampleRate, hopMs)
         val report = MusicDetector.detect(descriptors, MusicDetectionConfig())
         val sorted = report.regions.sortedBy { it.startMs }
@@ -96,7 +99,7 @@ class MusicDetectorTest {
     @Test
     fun `very short blips are filtered out`() {
         val descriptors = listOf(
-            AudioDescriptor(1_000, -20f, 0.5f, 0.9f, 8, 900f),
+            AudioDescriptor(1_000, -20f, 0.5f, 0.9f, 8, 900f, tonality = 0.6f),
         )
         val report = MusicDetector.detect(descriptors, MusicDetectionConfig(minRegionMs = 5_000))
         assertFalse("a 250 ms blip must not create a region", report.hasRegions)

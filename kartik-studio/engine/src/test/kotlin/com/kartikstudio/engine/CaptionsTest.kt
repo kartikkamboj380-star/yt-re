@@ -22,7 +22,7 @@ class CaptionsTest {
     fun `romanizer converts devanagari to readable hinglish`() {
         assertEquals("kaise ho aap", DevanagariRomanizer.romanize("कैसे हो आप"))
         assertEquals("namaste", DevanagariRomanizer.romanize("नमस्ते"))
-        assertEquals("bharat", DevanagariRomanizer.romanize("भारत"))
+        assertEquals("bhaarat", DevanagariRomanizer.romanize("भारत"))
     }
 
     @Test
