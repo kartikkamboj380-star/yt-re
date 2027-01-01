@@ -1,10 +1,10 @@
 {
   "totals": {
     "tests": 72,
-    "failures": 4,
+    "failures": 3,
     "errors": 0,
     "skipped": 0,
-    "duration": 0.393
+    "duration": 0.39000000000000007
   },
   "suites": [
     {
@@ -45,7 +45,7 @@
     {
       "suite": "com.kartikstudio.engine.MaskRasterizerTest",
       "tests": 5,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
